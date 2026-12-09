@@ -1882,5 +1882,769 @@ window.GAME_DATA = {
       { time: 50, zh: '「知心如虚空，知心为虚空；心若不作意，得无上菩提。」', en: '"Know mind like open sky, calm and unattached, dwelling in supreme peace."' },
       { time: 68, zh: '🌊 静听飞瀑清流，茶烟袅袅，安住当下圆满法喜。', en: '🌊 Rest quietly beside the falling cascade as warm tea steam drifts into stillness.' }
     ]
-  }
+  },
+
+  BGM_TRACKS: [
+    {
+      id: 'puxian',
+      file: 'assets/puxian_bgm.m4a',
+      name: 'Samantabhadra Vow (Main)',
+      zhName: '普贤行愿偈 (主音乐)',
+      viName: 'Phổ Hiền Hạnh Nguyện (Chính)',
+      shortEn: 'Vow Song',
+      shortZh: '普贤偈',
+      shortVi: 'Phổ Hiền'
+    },
+    {
+      id: 'fanyin',
+      file: 'assets/fanyin_bgm.m4a',
+      name: 'Pure Chanting (Classic)',
+      zhName: '清净梵音 (经典)',
+      viName: 'Phạm Âm Thanh Tịnh (Cổ Điển)',
+      shortEn: 'Chanting',
+      shortZh: '清净梵音',
+      shortVi: 'Phạm Âm'
+    }
+  ]
 };
+
+// -------------------- VIETNAMESE (TIẾNG VIỆT) LOCALIZATION PACK --------------------
+(function applyVietnameseLocalization(GD) {
+  if (!GD) return;
+
+  const mergeByIndexOrId = (arr, entries) => {
+    if (!Array.isArray(arr)) return;
+    entries.forEach((patch, idx) => {
+      const target = patch.id ? arr.find((item) => item && item.id === patch.id) : arr[idx];
+      if (target) Object.assign(target, patch);
+    });
+  };
+
+  mergeByIndexOrId(GD.DHARMA_RANKS, [
+    { viTitle: '🌱 Hành Giả Sơ Tâm' },
+    { viTitle: '🏡 Người Con Hiếu Thảo' },
+    { viTitle: '🦌 Hộ Sinh Sơn Lâm' },
+    { viTitle: '☸️ Hành Giả Nhiễu Tháp' },
+    { viTitle: '🪷 Hành Giả Liên Trì' },
+    { viTitle: '🌟 Tiểu Bồ Tát Trí Tuệ' }
+  ]);
+
+  mergeByIndexOrId(GD.CHARACTERS, [
+    { id: 'tibetan_lama', viName: 'Tiểu Sa Di Thanh Tịnh', viShortName: 'Tiểu Sa Di' }
+  ]);
+
+  mergeByIndexOrId(GD.SCENIC_SEATS, [
+    { id: 'lotus_pier', viName: 'Đài Gỗ Hồ Sen' },
+    { id: 'bridge_bench', viName: 'Ghế Thiền Bên Cầu Đỏ' },
+    { id: 'stream_bench', viName: 'Ghế Ngồi Bên Suối Trong' },
+    { id: 'summit_bench', viName: 'Đài Ngắm Thung Lũng Đỉnh Núi' }
+  ]);
+
+  mergeByIndexOrId(GD.ROBE_COLORS, [
+    { id: '#e67e22', viName: 'Vàng Nghệ Trang Nghiêm' },
+    { id: '#c0392b', viName: 'Đỏ Đô Truyền Thống' },
+    { id: '#e84393', viName: 'Hồng Hoa Sen' },
+    { id: '#27ae60', viName: 'Xanh Trúc Thanh Tịnh' },
+    { id: '#2980b9', viName: 'Xanh Trời Quang' },
+    { id: '#8e44ad', viName: 'Tím Cát Tường' },
+    { id: '#f5efe6', viName: 'Trắng Ánh Trăng' }
+  ]);
+
+  mergeByIndexOrId(GD.HEADWEAR_OPTIONS, [
+    { id: 'halo', viName: '✨ Vầng Hào Quang' },
+    { id: 'lotus_crown', viName: '🪷 Mũ Hoa Sen' },
+    { id: 'bamboo_hat', viName: '👒 Nón Tre Hành Cước' },
+    { id: 'mala', viName: '📿 Chuỗi Hạt Bồ Đề' },
+    { id: 'twin_buns', viName: '🎀 Tóc Búi Đôi' },
+    { id: 'none', viName: '🙂 Đầu Trần Thanh Tịnh' }
+  ]);
+
+  mergeByIndexOrId(GD.AURA_OPTIONS, [
+    { id: 'lotus_orb', viName: '🪷 Hoa Sen Vàng Bay' },
+    { id: 'firefly', viName: '✨ Đom Đóm Ánh Vàng' },
+    { id: 'jade_bunny', viName: '🐇 Thỏ Ngọc Đồng Hành' },
+    { id: 'dove_light', viName: '🕊️ Ánh Sáng Hòa Bình' }
+  ]);
+
+  mergeByIndexOrId(GD.TEMPLE_STYLES, [
+    { id: 'imperial_gold', viName: 'Đại Điện Ngói Xám Cột Son Cổ Kính' },
+    { id: 'tang_wood', viName: 'Gỗ Đỏ Cổ Tự · Ngói Xanh Khổng Tước' },
+    { id: 'pure_land_jade', viName: 'Bạch Ngọc Tịnh Độ · Bảo Điện Sen Vàng' },
+    { id: 'zen_mountain', viName: 'Thiền Viện Núi Sâu · Gỗ Đàn Hương & Đồng' }
+  ]);
+
+  mergeByIndexOrId(GD.BUDDHA_MATERIALS, [
+    { id: 'gilded_gold', viName: 'Thếp Vàng 24K Trang Nghiêm' },
+    { id: 'antique_bronze', viName: 'Đồng Cổ Ngàn Năm Trang Nghiêm' },
+    { id: 'white_jade', viName: 'Bạch Ngọc Hòa Điền Thuần Khiết' },
+    { id: 'sandalwood', viName: 'Gỗ Trầm Hương Điêu Khắc' }
+  ]);
+
+  mergeByIndexOrId(GD.SKY_THEMES, [
+    { id: 'morning_gold', viName: '🌅 Ban Mai Sương Sớm' },
+    { id: 'daylight_clear', viName: '☀️ Trời Quang Cao Nguyên' },
+    { id: 'sunset_glow', viName: '🌇 Hoàng Hôn Ánh Vàng' },
+    { id: 'candle_dusk', viName: '🌙 Đêm Trăng Đom Đóm' }
+  ]);
+
+  mergeByIndexOrId(GD.GOOD_DEEDS, [
+    {
+      id: 'clean_house',
+      viTitle: '1. Quét Dọn Nhà Cửa',
+      viLandmarkName: 'Ngôi Nhà Đỉnh Núi (Bước 1/4)',
+      viNpcName: 'Cha & Mẹ',
+      viHintText: 'Ngôi Nhà Đỉnh Núi (Gần điểm xuất phát)',
+      viTaskBoxText: '"Chào buổi sáng con yêu! Trước khi xuống núi lễ Phật, con giúp cha mẹ quét sạch lá rụng và bụi trong sân nhà nhé?"',
+      viVirtueLesson: 'Giữ gìn nhà cửa sạch sẽ mang lại bình an và niềm vui cho gia đình.',
+      viActionButtonLabel: '🧹 Quét Dọn Nhà Cửa',
+      viCelebrationMsg: '🧹 Bạn đã quét dọn sân nhà sạch sẽ cho cha mẹ! (+2 Công Đức)'
+    },
+    {
+      id: 'care_parents',
+      viTitle: '2. Chăm Sóc Cha Mẹ',
+      viLandmarkName: 'Ngôi Nhà Đỉnh Núi (Bước 2/4)',
+      viNpcName: 'Cha & Mẹ',
+      viHintText: 'Ngôi Nhà Đỉnh Núi (Gần điểm xuất phát)',
+      viTaskBoxText: '"Cảm ơn con đã quét sân! Hôm nay vai cha mẹ hơi mỏi, con rót giúp cha mẹ một chén trà sen ấm nhé?"',
+      viVirtueLesson: 'Hiếu kính và phụng dưỡng cha mẹ là thiện hạnh lớn đầu tiên.',
+      viActionButtonLabel: '🍵 Dâng Trà Hiếu Kính',
+      viCelebrationMsg: '🍵 Bạn đã dâng trà ấm và chăm sóc cha mẹ đầy yêu thương! (+2 Công Đức)'
+    },
+    {
+      id: 'cook_parents',
+      viTitle: '3. Nấu Ăn Cho Cha Mẹ',
+      viLandmarkName: 'Ngôi Nhà Đỉnh Núi (Bước 3/4)',
+      viNpcName: 'Cha & Mẹ',
+      viHintText: 'Ngôi Nhà Đỉnh Núi (Gần điểm xuất phát)',
+      viTaskBoxText: '"Sắp đến giờ trưa rồi! Con nấu giúp cha mẹ một nồi súp rau củ nóng hổi để cha mẹ dùng bữa khi con đi vắng nhé?"',
+      viVirtueLesson: 'Nấu ăn bằng tấm lòng yêu thương nuôi dưỡng thân tâm người thân.',
+      viActionButtonLabel: '🍳 Nấu Canh Chay Ấm',
+      viCelebrationMsg: '🍳 Nồi canh chay thơm ngon nóng hổi đã sẵn sàng dâng cha mẹ! (+2 Công Đức)'
+    },
+    {
+      id: 'bye_parents',
+      viTitle: '4. Thưa Cha Mẹ Trước Khi Đi',
+      viLandmarkName: 'Ngôi Nhà Đỉnh Núi (Bước 4/4)',
+      viNpcName: 'Cha & Mẹ',
+      viHintText: 'Ngôi Nhà Đỉnh Núi (Gần điểm xuất phát)',
+      viTaskBoxText: '"Con đã chăm lo nhà cửa thật chu đáo! Trước khi xuống núi đến Chùa Thất Phật, hãy lại thưa chào cha mẹ một tiếng nhé."',
+      viVirtueLesson: 'Đi thưa về trình, luôn giữ lòng biết ơn đối với song thân.',
+      viActionButtonLabel: '👋 Lễ Biệt Cha Mẹ',
+      viCelebrationMsg: '👋 Cha mẹ hoan hỷ chúc phúc cho hành trình lễ Phật bình an của bạn! (+2 Công Đức)'
+    },
+    {
+      id: 'save_animals',
+      viTitle: '5. Giải Cứu Nai Con Bị Kẹt (Đường Lên Điện Văn Thù)',
+      viLandmarkName: 'Rừng Thông Dốc Ngũ Đài',
+      viNpcName: 'Chú Nai Sao Nhỏ',
+      viHintText: 'Trên đường lên Điện Văn Thù (bên phải)',
+      viTaskBoxText: '"Cứu với! Mình bị nhốt trong chiếc lồng gỗ bên sườn núi lên Điện Văn Thù. Bạn mở chốt thả mình ra với nhé?"',
+      viVirtueLesson: 'Mọi sinh linh đều yêu tự do và mong muốn được bình an.',
+      viActionButtonLabel: '🔓 Mở Lồng Cứu Nai Con',
+      viCelebrationMsg: '🦌 Chú nai được cứu nhảy khỏi lồng và đồng hành cùng bạn lên Điện Văn Thù! (+2 Công Đức)'
+    },
+    {
+      id: 'stop_hunter',
+      viTitle: '6. Khuyên Thợ Săn Phóng Sinh (Đường Lên Điện Thất Phật)',
+      viLandmarkName: 'Rừng Phóng Sinh Núi Thất Phật',
+      viNpcName: 'Chú Cáo Nhỏ Dễ Thương',
+      viHintText: 'Trên lối núi phía Tây lên Điện Thất Phật',
+      viTaskBoxText: '"Nguy rồi! Bác thợ săn đang giương cung nhắm vào mình! Xin hãy khuyên bác ấy từ bi bảo vệ muôn loài và thả mình về rừng!"',
+      viVirtueLesson: 'Bảo vệ và phóng sinh muôn loài mang lại hòa bình và tuổi thọ dài lâu.',
+      viActionButtonLabel: '🛡️ Khuyên Thợ Săn Phóng Sinh',
+      viCelebrationMsg: '🏹 Bác thợ săn nghe khuyên đã hạ cung phóng sinh, chú cáo nhỏ vui mừng theo bạn! (+2 Công Đức)'
+    },
+    {
+      id: 'cover_rain',
+      viTitle: '7. Che Mưa Cho Thỏ Nhỏ (Đường Lên Điện Văn Thù)',
+      viLandmarkName: 'Thềm Mây Mưa Ngũ Đài Sơn',
+      viNpcName: 'Đàn Thỏ Trắng Nhỏ',
+      viHintText: 'Lối trên lên Điện Văn Thù',
+      viTaskBoxText: '"Lạnh quá! Mưa núi làm ướt hết bộ lông rồi! Bạn giương giúp chiếc ô hoa sen lớn che mưa cho chúng mình nhé?"',
+      viVirtueLesson: 'Che chở cho những sinh linh bé nhỏ thể hiện lòng từ bi chân thật.',
+      viActionButtonLabel: '☔ Giương Ô Hoa Sen Che Mưa',
+      viCelebrationMsg: '☔ Chiếc ô hoa sen lớn đã che chắn gió mưa ấm áp cho đàn thỏ nhỏ! (+2 Công Đức)'
+    },
+    {
+      id: 'help_farmers',
+      viTitle: '8. Giúp Bác Nông Dân Gieo Trồng (Đường Lên Điện Thất Phật)',
+      viLandmarkName: 'Ruộng Bậc Thang Núi Thất Phật',
+      viNpcName: 'Bác Lâm Nông Dân',
+      viHintText: 'Lối núi phía Tây lên Điện Thất Phật',
+      viTaskBoxText: '"Ôi đau lưng quá, thửa ruộng bên sườn núi Thất Phật vẫn chưa kịp xới đất gieo hạt. Cháu giúp bác một tay nhé?"',
+      viVirtueLesson: 'Giúp đỡ người lao động làm vơi đi nhọc nhằn và gặt hái mùa màng tốt tươi.',
+      viActionButtonLabel: '🌾 Giúp Bác Cày Cấy Gieo Hạt',
+      viCelebrationMsg: '🌾 Lúa vàng và mầm xanh vươn lên tươi tốt dọc đường núi Thất Phật! (+2 Công Đức)'
+    },
+    {
+      id: 'water_plants',
+      viTitle: '9. Tưới Nước Cho Hoa Khát (Đường Lên Điện Thất Phật)',
+      viLandmarkName: 'Vườn Hoa Suối Nguồn Thất Phật',
+      viNpcName: 'Những Bông Hoa Nhỏ Đang Khát',
+      viHintText: 'Đoạn trên lối núi phía Tây lên Điện Thất Phật',
+      viTaskBoxText: '"Nắng quá khiến chúng mình khát nước rồi! Xin hãy múc nước suối núi mát lành tưới cho lá hoa tươi nở lại nhé!"',
+      viVirtueLesson: 'Chăm sóc cây cỏ thiên nhiên giữ cho thế gian luôn xanh tươi an vui.',
+      viActionButtonLabel: '💧 Múc Nước Suối Tưới Hoa',
+      viCelebrationMsg: '💧 Dòng suối mát làm cây non và hoa cỏ bừng nở rực rỡ! (+2 Công Đức)'
+    },
+    {
+      id: 'cross_river',
+      viTitle: '10. Bắc Cầu Giúp Người Qua Suối (Về Điện Đại Hùng)',
+      viLandmarkName: 'Bến Suối Thung Lũng',
+      viNpcName: 'Ông Cụ & Em Nhỏ',
+      viHintText: 'Lối giữa thung lũng hướng về Điện Đại Hùng',
+      viTaskBoxText: '"Nước suối chảy xiết quá, hai ông cháu không bước sang để vào Đại Điện được! Cháu giúp bắc những tấm ván cầu nhé?"',
+      viVirtueLesson: 'Bắc cầu mở lối giúp mọi người cùng vượt qua đến nơi an toàn.',
+      viActionButtonLabel: '🌉 Bắc Cầu Giúp Người Qua Suối',
+      viCelebrationMsg: '🌉 Cây cầu gỗ vững chãi đã nối hai bờ hướng về Điện Đại Hùng! (+2 Công Đức)'
+    },
+    {
+      id: 'cook_hungry',
+      viTitle: '11. Chia Cháo Ấm Cho Người Đói (Về Điện Đại Hùng)',
+      viLandmarkName: 'Bếp Từ Thiện Đường Núi',
+      viNpcName: 'Khách Bộ Hành Đói Bụng',
+      viHintText: 'Đoạn trên đường núi về Điện Đại Hùng (bên trái)',
+      viTaskBoxText: '"Chúng tôi đi bộ suốt cả ngày và hết sạch lương thực rồi. Bạn có thể chia sẻ cho chúng tôi bát cháo chay nóng được không?"',
+      viVirtueLesson: 'Sẻ chia thức ăn cho người đói khiến thế gian tràn ngập hơi ấm tình người.',
+      viActionButtonLabel: '🍲 Sẻ Chia Cháo Chay Nóng',
+      viCelebrationMsg: '🍲 Mọi người cùng thưởng thức bát cháo chay ấm áp với nụ cười tri ân! (+2 Công Đức)'
+    },
+    {
+      id: 'good_wishes',
+      viTitle: '12. Phát Nguyện Thiện Dưới Cây Bồ Đề (Trước Điện Đại Hùng)',
+      viLandmarkName: 'Cây Bồ Đề Kim Cương Tòa',
+      viNpcName: 'Thiện Hữu Tiểu An',
+      viHintText: 'Cây Bồ Đề Nguyện Ước (bên phải trước cầu đỏ Đại Hùng)',
+      viTaskBoxText: '"Hãy nhìn cây Bồ Đề cổ thụ uy nghiêm! Viết điều ước thiện lành lên chiếc lá Bồ Đề và ngắm lá bay nhẹ lên tán cây trong gió nhé!"',
+      viVirtueLesson: 'Cầu chúc hạnh phúc cho muôn loài khiến tâm bạn tỏa sáng rạng ngời.',
+      viActionButtonLabel: '🍃 Thả Lá Bồ Đề Phát Nguyện',
+      viCelebrationMsg: '🍃 Chiếc lá Bồ Đề mang theo thiện nguyện nhẹ nhàng bay lên vòm lá thánh! (+2 Công Đức)'
+    },
+    {
+      id: 'clean_hall',
+      viTitle: '13. Quét Sạch Bậc Thềm Điện Đại Hùng',
+      viLandmarkName: 'Sân Đá Điện Đại Hùng',
+      viNpcName: 'Sư Huynh Quét Sân',
+      viHintText: 'Sân trước Điện Đại Hùng (qua cầu đỏ)',
+      viTaskBoxText: '"Chào mừng đến với Điện Đại Hùng Bảo Điện! Chúng ta hãy quét sạch lá rụng trên bậc thềm trước khi cởi giày vào lễ Phật nhé."',
+      viVirtueLesson: 'Quét sạch bụi bẩn nơi cửa Phật cũng chính là gột rửa phiền não trong tâm.',
+      viActionButtonLabel: '🧹 Quét Bậc Thềm Bảo Điện',
+      viCelebrationMsg: '🧹 Bậc đá Đại Điện đã sạch bóng! Hãy cởi giày ở giá để bước vào lễ Phật! (+2 Công Đức)'
+    },
+    {
+      id: 'build_wisdom_bridge',
+      viTitle: '14. Dựng Cầu Trí Tuệ (Lên Điện Văn Thù)',
+      viLandmarkName: 'Bến Sông Đông · Cầu Trí Tuệ',
+      viNpcName: 'Sư Phụ Thợ Cầu Lỗ Ban',
+      viHintText: 'Bờ sông Đông (bên phải Điện Đại Hùng)',
+      viTaskBoxText: '"Bên kia sông là Ngũ Đài Sơn và Điện Văn Thù! Hãy giúp ta ghép ván gỗ dựng nên Cầu Trí Tuệ nhé!"',
+      viVirtueLesson: 'Xây cầu giúp mọi người cùng hướng về bờ giác ngộ và trí tuệ.',
+      viActionButtonLabel: '🌉 Dựng Cầu Trí Tuệ',
+      viCelebrationMsg: '🌉 Cầu Trí Tuệ đã hoàn thành! Hãy qua cầu nhiễu 7 Bảo Tháp Trắng lên Điện Văn Thù! (+5 Công Đức)'
+    }
+  ]);
+
+  mergeByIndexOrId(GD.EIGHT_GOOD_WISHES, [
+    { id: 'wish_world_peace', viTitle: '1. Cầu Nguyện Thế Giới Hòa Bình', viDetail: 'Nguyện cho các quốc gia và muôn dân sống chung trong hòa bình, từ ái và hài hòa.' },
+    { id: 'wish_parents_healthy', viTitle: '2. Cầu Chúc Cha Mẹ Mạnh Khỏe', viDetail: 'Nguyện cho cha mẹ luôn mạnh khỏe, bình an, vững vàng và hoan hỷ mỗi ngày.' },
+    { id: 'wish_friends_happy', viTitle: '3. Cầu Chúc Bạn Bè Vui Vẻ', viDetail: 'Nguyện cho mọi người bạn luôn tươi cười rạng rỡ, được yêu thương và ngập tràn niềm vui.' },
+    { id: 'wish_friends_healthy', viTitle: '4. Cầu Chúc Bạn Bè Khỏe Mạnh', viDetail: 'Nguyện cho bạn bè và các bạn nhỏ khôn lớn khỏe mạnh, tràn đầy năng lượng, xa lìa bệnh tật.' },
+    { id: 'wish_animals_full', viTitle: '5. Cầu Nguyện Muông Thú No Đủ', viDetail: 'Nguyện cho mọi loài vật nơi rừng xanh, bầu trời và biển cả đều đủ đầy thức ăn và an toàn.' },
+    { id: 'wish_hungry_fed', viTitle: '6. Cầu Nguyện Không Còn Người Đói Khổ', viDetail: 'Nguyện cho mọi người nghèo khó, đói rét trên thế gian đều có cơm ấm áo lành và mái nhà yên ổn.' },
+    { id: 'wish_kids_wisdom', viTitle: '7. Cầu Chúc Trẻ Nhỏ Tăng Trưởng Trí Tuệ', viDetail: 'Nguyện cho tất cả các em nhỏ chăm ngoan học tốt, nói lời ái ngữ và giúp người bằng tâm sáng suốt.' },
+    { id: 'wish_all_beings_joy', viTitle: '8. Cầu Nguyện Chúng Sinh Thoát Khỏi Lo Âu', viDetail: 'Nguyện cho hết thảy hữu tình buông xả sợ hãi muộn phiền, tìm thấy an lạc chân thật.' }
+  ]);
+
+  if (GD.DAXIONG_DATA) {
+    GD.DAXIONG_DATA.viName = 'Điện Đại Hùng · Tây Phương Tam Thánh';
+    GD.DAXIONG_DATA.viSubtitle = 'Tây Phương Tam Thánh: Đại Thế Chí Bồ Tát · Phật A Di Đà · Quán Thế Âm Bồ Tát';
+  }
+
+  mergeByIndexOrId(GD.THREE_BUDDHAS_DATA, [
+    {
+      viName: 'Nam Mô Đại Thế Chí Bồ Tát (Bên Trái)',
+      viShortName: 'Đại Thế Chí Bồ Tát',
+      viTitle: 'Tây Phương Tam Thánh · Đại Thế Chí Bồ Tát (Ánh Sáng Trí Tuệ)',
+      viWishAndBenefit: 'Nguyện ánh sáng trí tuệ lớn soi chiếu từng bước chân, tăng trưởng sự tập trung, dũng khí và chánh niệm an lạc.',
+      viBuddhaWish: 'Ngài cầm cành hoa sen tỏa ánh sáng trí tuệ thanh tịnh giúp chúng sinh vượt qua mê lầm nhẹ nhàng.',
+      viBowBenefit: 'Đảnh lễ Đại Thế Chí Bồ Tát giúp khai mở trí tuệ sáng suốt, tinh tấn và chánh niệm vững vàng!'
+    },
+    {
+      viName: 'Nam Mô Phật A Di Đà (Chính Giữa)',
+      viShortName: 'Phật A Di Đà',
+      viTitle: 'Tây Phương Tam Thánh · Đức Phật A Di Đà (Vô Lượng Quang · Vô Lượng Thọ)',
+      viWishAndBenefit: 'Nguyện tâm bạn an trú trong sự ấm áp vô biên, ánh sáng thanh tịnh và bình an vô lượng.',
+      viBuddhaWish: 'Ngài rũ tay từ bi tiếp dẫn chúng sinh giữa mây sen vàng, đón mọi tâm thành trở về thanh tịnh.',
+      viBowBenefit: 'Đảnh lễ Đức Phật A Di Đà giúp lắng dịu mọi lo âu, tràn ngập an hòa không sợ hãi!'
+    },
+    {
+      viName: 'Nam Mô Quán Thế Âm Bồ Tát (Bên Phải)',
+      viShortName: 'Quán Thế Âm Bồ Tát',
+      viTitle: 'Tây Phương Tam Thánh · Quán Thế Âm Bồ Tát (Đại Từ Đại Bi)',
+      viWishAndBenefit: 'Nguyện lòng từ bi dịu hiền thấm nhuần trong lời nói và việc làm, mang lại bình an, chữa lành và hòa thuận cho gia đình.',
+      viBuddhaWish: 'Ngài cầm bình tịnh thủy và nhành dương liễu rưới cam lồ dịu mát cứu khổ ban vui cho muôn loài.',
+      viBowBenefit: 'Đảnh lễ Quán Thế Âm Bồ Tát khiến tâm tràn đầy từ ái, bình yên và an toàn!'
+    }
+  ]);
+
+  mergeByIndexOrId(GD.LAMP_WISHES, [
+    { id: 'world_peace', vi: 'Thế Giới Hòa Bình', viDetail: 'Nguyện khắp thế giới an lành yên vui, dứt sạch chiến tranh, muôn loài sống trong hòa bình.' },
+    { id: 'kind_hearts', vi: 'Lòng Người Thiện Lương', viDetail: 'Nguyện mọi người nuôi dưỡng tâm hiền hòa từ ái, thường khởi thiện niệm, thương yêu lẫn nhau.' },
+    { id: 'liberation', vi: 'Cầu Nguyện Giải Thoát', viDetail: 'Nguyện tự tâm xa lìa phiền não chấp trước, khai mở ánh sáng giải thoát tự tại.' },
+    { id: 'grow_wisdom', vi: 'Cầu Tăng Trưởng Trí Tuệ', viDetail: 'Nguyện phá tan vô minh tối tăm, học hành thông suốt, phước trí ngày càng tăng trưởng.' },
+    { id: 'all_liberation', vi: 'Cầu Tất Cả Chúng Sinh Giải Thoát', viDetail: 'Nguyện tất cả chúng sinh đồng tắm ánh Phật quang, lìa khổ được vui, chứng đắc bình an viên mãn.' },
+    { id: 'family_health', vi: 'Gia Đình Khỏe Mạnh', viDetail: 'Nguyện cha mẹ người thân sức khỏe dồi dào, sống lâu an vui, tiêu trừ mọi bệnh tật.' },
+    { id: 'smart_children', vi: 'Con Trẻ Thông Minh Hiếu Thảo', viDetail: 'Nguyện các em nhỏ thông minh sáng dạ, hiền lành hiếu học, khôn lớn khỏe mạnh.' },
+    { id: 'exam_100', vi: 'Thi Cử Đạt Điểm 100', viDetail: 'Nguyện học hành tấn tới, bình tĩnh tập trung, trí nhớ minh mẫn, thi cử thuận lợi đạt kết quả xuất sắc!' },
+    { id: 'smooth_job', vi: 'Công Việc Hanh Thông', viDetail: 'Nguyện sự nghiệp gặp quý nhân trợ duyên, tìm việc thuận lợi, phát triển ổn định.' },
+    { id: 'happy_harmony', vi: 'Gia Đạo Cát Tường Bình An', viDetail: 'Nguyện gia đình thanh tịnh cát tường, đi về bình an, trên dưới hòa thuận vạn sự viên mãn.' }
+  ]);
+
+  mergeByIndexOrId(GD.SEVEN_BUDDHAS, [
+    {
+      viName: 'Phật Tỳ Bà Thi',
+      viTitle: 'Đức Phật Mắt Sáng Tâm Trong',
+      viWishAndBenefit: 'Nguyện bạn giữ tấm lòng chân thật trong sáng để trưởng dưỡng trí tuệ sáng suốt.',
+      viBuddhaWish: 'Ngài nguyện cho mọi trẻ thơ đều nhìn thấy thế giới rõ ràng với trái tim chân thật, điềm tĩnh.',
+      viBowBenefit: 'Đảnh lễ Phật Tỳ Bà Thi ban cho bạn trí tuệ sáng suốt, học tập rõ ràng không nhầm lẫn!'
+    },
+    {
+      viName: 'Phật Thi Khí',
+      viTitle: 'Đức Phật Ánh Sáng Dũng Khí Ấm Áp',
+      viWishAndBenefit: 'Nguyện ánh sáng ấm áp vây quanh giúp bạn trở nên can đảm và không còn sợ hãi.',
+      viBuddhaWish: 'Ngài nguyện tỏa ánh sáng ấm áp như ngọn đèn hiền hòa để không em nhỏ nào sợ bóng tối.',
+      viBowBenefit: 'Đảnh lễ Phật Thi Khí giúp bạn can đảm, tự tin và luôn an toàn trước mọi nỗi sợ!'
+    },
+    {
+      viName: 'Phật Tỳ Xá Phù',
+      viTitle: 'Đức Phật Che Chở Muôn Loài',
+      viWishAndBenefit: 'Nguyện bình an đến với muôn loài, mang lại bạn hiền và sức khỏe dồi dào.',
+      viBuddhaWish: 'Ngài nguyện cho con người, chim chóc và muông thú rừng xanh chung sống bình an như một gia đình.',
+      viBowBenefit: 'Đảnh lễ Phật Tỳ Xá Phù mang lại những người bạn tốt, sức khỏe và tấm lòng nhân ái!'
+    },
+    {
+      viName: 'Phật Câu Lưu Tôn',
+      viTitle: 'Đức Phật Tan Biến Muộn Phiền',
+      viWishAndBenefit: 'Nguyện xua tan giận dữ lo âu để tâm bạn luôn vui vẻ và an yên.',
+      viBuddhaWish: 'Ngài nguyện gột sạch giận hờn, buồn tủi và lo âu để mọi người đều nở nụ cười rạng rỡ.',
+      viBowBenefit: 'Đảnh lễ Phật Câu Lưu Tôn giúp bạn buông bỏ tâm trạng buồn bực, tìm lại niềm vui bình an!'
+    },
+    {
+      viName: 'Phật Câu Na Hàm Mâu Ni',
+      viTitle: 'Đức Phật Vàng Của Lòng Bố Thí',
+      viWishAndBenefit: 'Nguyện có tấm lòng rộng lượng sẻ chia mang lại niềm vui và phước báu sung túc.',
+      viBuddhaWish: 'Ngài nguyện mọi người nhận ra trái tim rộng lượng sẻ chia còn rực rỡ hơn cả vàng ròng.',
+      viBowBenefit: 'Đảnh lễ Phật Câu Na Hàm Mâu Ni mang đến phước lành, sung túc và niềm vui khi sẻ chia!'
+    },
+    {
+      viName: 'Phật Ca Diếp',
+      viTitle: 'Đức Phật Giới Hạnh & Ánh Sáng Thanh Tịnh',
+      viWishAndBenefit: 'Nguyện rèn thói quen tốt để tăng trưởng định lực và lòng cung kính.',
+      viBuddhaWish: 'Ngài nguyện cho trẻ nhỏ giữ thói quen tốt, lễ phép với cha mẹ và luôn giữ trọn lời hứa.',
+      viBowBenefit: 'Đảnh lễ Phật Ca Diếp ban tặng sự tập trung bền bỉ, thói quen tốt và sự quý trọng từ mọi người!'
+    },
+    {
+      viName: 'Phật Thích Ca Mâu Ni',
+      viTitle: 'Đức Bổn Sư Từ Bi & Giác Ngộ',
+      viWishAndBenefit: 'Nguyện Phật tâm trong sáng nơi bạn nở hoa cùng lòng từ bi và trí tuệ.',
+      viBuddhaWish: 'Ngài nguyện mọi người đều nhận ra trong mình luôn có "Phật Tâm" sáng ngời tràn đầy từ bi và trí tuệ.',
+      viBowBenefit: 'Đảnh lễ Đức Phật Thích Ca Mâu Ni đánh thức lòng từ bi, trí tuệ nội tâm và phước lành tối thắng!'
+    }
+  ]);
+
+  mergeByIndexOrId(GD.STICKER_BADGES, [
+    { id: 'filial_star', viTitle: 'Ngôi Sao Hiếu Hạnh', viDesc: 'Đã hoàn thành cả 4 việc hiếu thảo giúp cha mẹ tại nhà!' },
+    { id: 'animal_hero', viTitle: 'Hiệp Sĩ Bảo Vệ Muông Thú', viDesc: 'Đã giải cứu nai con mắc bẫy và khuyên thợ săn phóng sinh cáo nhỏ!' },
+    { id: 'stupa_pilgrim', viTitle: 'Hành Giả Nhiễu Bảo Tháp Trắng', viDesc: 'Đã đi theo chiều kim đồng hồ nhiễu quanh Bảo Tháp Trắng!' },
+    { id: 'seven_buddhas_bowed', viTitle: 'Hành Giả Lễ Đủ Thất Phật', viDesc: 'Đã đảnh lễ đủ 7 Đức Phật cổ xưa và tiếp nhận ân phước!' },
+    { id: 'triple_offering', viTitle: 'Bậc Thầy Tam Bảo Cúng Dường', viDesc: 'Đã cúng dường Nước Thanh Tịnh, Hoa Sen và Trầm Hương!' },
+    { id: 'quiz_master', viTitle: 'Trạng Nguyên Trí Tuệ Thất Phật', viDesc: 'Đã vượt qua thử thách Đố Vui Trí Tuệ Thất Phật!' }
+  ]);
+
+  mergeByIndexOrId(GD.OFFERINGS, [
+    { id: 'water', viName: 'Cúng Dường Nước Tịnh', viInstruction: 'Dâng 7 chén nước trong tinh khiết trước tôn tượng Phật.', viBenefit: 'Tâm thanh tịnh & an hòa', viToast: '💧 Công đức: Tâm thanh tịnh & an hòa (+10 Công Đức)' },
+    { id: 'flower', viName: 'Cúng Dường Hoa Sen', viInstruction: 'Dâng những đóa hoa sen thơm ngát lên bàn thờ Phật.', viBenefit: 'Diện mạo hiền hòa & hỷ lạc', viToast: '🪷 Công đức: Diện mạo hiền hòa & hỷ lạc (+10 Công Đức)' },
+    { id: 'scent', viName: 'Cúng Dường Trầm Hương', viInstruction: 'Thắp nén trầm hương thanh khiết dâng lên chư Phật.', viBenefit: 'Giới đức thơm lan & từ ái', viToast: '🪔 Công đức: Giới đức thơm lan & từ ái (+10 Công Đức)' }
+  ]);
+
+  mergeByIndexOrId(GD.PERSONAL_SPACE_ITEMS, [
+    { id: 'house', viName: 'Am Tranh Tĩnh Tu', viDesc: 'Ngôi nhà gỗ nhỏ ấm cúng thanh tịnh trong đạo tràng riêng của bạn.' },
+    { id: 'food', viName: 'Cơm Chay Thanh Đạm', viDesc: 'Cơm gạo thơm, món chay thanh khiết và trái cây tươi ngon.' },
+    { id: 'seed', viName: 'Hạt Giống Thiện Lành', viDesc: 'Gieo mầm thiện duyên để khu vườn riêng đâm chồi nảy lộc.' },
+    { id: 'flower', viName: 'Hoa Sen Cúng Phật', viDesc: 'Những đóa sen thanh tao tỏa hương dịu dàng khắp khu vườn.' },
+    { id: 'water', viName: 'Bát Nước Thanh Tịnh', viDesc: 'Bảy chén nước thanh lương tinh khiết cúng dường chư Phật.' },
+    { id: 'incense', viName: 'Trầm Hương Thanh Tịnh', viDesc: 'Lư hương trầm gỗ đàn hương lan tỏa làn khói nhẹ bình an.' }
+  ]);
+
+  mergeByIndexOrId(GD.WENSHU_STUPAS, [
+    { viName: '#1 · Bảo Tháp Thứ 1 (Từ Bi)', viLabel: '#1 · Bảo Tháp Thứ 1 (Từ Bi)', viWishAndBenefit: 'Nguyện tâm bạn luôn tràn đầy lòng nhân hậu và bình an dịu hiền.' },
+    { viName: '#2 · Bảo Tháp Thứ 2 (Thanh Tịnh)', viLabel: '#2 · Bảo Tháp Thứ 2 (Thanh Tịnh)', viWishAndBenefit: 'Gột sạch mọi lo âu, mang lại tâm trí thanh lọc và bình tĩnh.' },
+    { viName: '#3 · Bảo Tháp Thứ 3 (Phước Tuệ)', viLabel: '#3 · Bảo Tháp Thứ 3 (Phước Tuệ)', viWishAndBenefit: 'Ban tặng sức khỏe, niềm vui và tình yêu học hỏi sáng suốt.' },
+    { viName: '#4 · Bảo Tháp Thứ 4 (Tinh Tấn)', viLabel: '#4 · Bảo Tháp Thứ 4 (Tinh Tấn)', viWishAndBenefit: 'Tiếp thêm dũng khí bền bỉ và sự tập trung vui vẻ mỗi ngày.' },
+    { viName: '#5 · Bảo Tháp Thứ 5 (Thiền Định)', viLabel: '#5 · Bảo Tháp Thứ 5 (Thiền Định)', viWishAndBenefit: 'Giúp bạn giữ tâm an tĩnh, nhẫn nại và xa lìa nóng giận.' },
+    { viName: '#6 · Bảo Tháp Thứ 6 (Viên Mãn)', viLabel: '#6 · Bảo Tháp Thứ 6 (Viên Mãn)', viWishAndBenefit: 'Mang đến cho gia đình và bạn bè sự hòa thuận cùng nhiều phước lành.' },
+    { viName: '#7 · Bảo Tháp Thứ 7 (Trí Tuệ Văn Thù)', viLabel: '#7 · Bảo Tháp Thứ 7 (Trí Tuệ Văn Thù)', viWishAndBenefit: 'Khai mở đại trí tuệ sáng ngời và mở rộng cánh cửa vàng Điện Văn Thù!' }
+  ]);
+
+  mergeByIndexOrId(GD.SUTRA_BOOKS, [
+    {
+      id: 'sutra_1',
+      viStationName: 'Bàn Học 1 · Thấu Cảm & Thương Yêu Muông Loài',
+      viSubtitle: 'Bàn Học 1 · Bộ Áo Duy Nhất Của Cáo Con',
+      viBookTitle: 'Thấu Cảm & Bảo Vệ Mọi Sinh Linh',
+      viTitle: '1. Thấu Cảm & Nhân Ái Với Loài Vật',
+      viPages: ['🦊 Thấu Cảm & Nhân Ái Với Loài Vật: Chú cáo nhỏ suốt đời chỉ có một bộ áo lông duy nhất, mất đi nó là mất cả sinh mạng; trong khi chúng ta có cả tủ quần áo ấm và biết bao rau quả bổ dưỡng. Hãy đặt mình vào vị trí của muông loài để thực lòng yêu thương mọi sự sống!']
+    },
+    {
+      id: 'sutra_2',
+      viStationName: 'Bàn Học 2 · Tôn Trọng Bạn Bè & Không Đặt Biệt Danh Xấu',
+      viSubtitle: 'Bàn Học 2 · Sức Mạnh Của Lời Nói Ái Ngữ',
+      viBookTitle: 'Tôn Trọng Bạn Bè — Không Đặt Biệt Danh Trêu Chọc',
+      viTitle: '2. Tôn Trọng Bạn Bè & Lời Nói Hiền Hòa',
+      viPages: ['💬 Tôn Trọng Bạn Bè & Không Trêu Chọc: Lời nói mang sức mạnh thật sự — một câu trêu chọc có thể làm bạn buồn rất lâu và đem lại quả xấu cho chính mình. Hãy luôn nói năng dịu dàng ấm áp, trân trọng điểm tốt của bạn bè và không bao giờ đặt biệt danh ác ý!']
+    }
+  ]);
+
+  const vi35 = [
+    'Phật Tỳ Bà Thi', 'Phật Thi Khí', 'Phật Tỳ Xá Phù', 'Phật Câu Lưu Tôn', 'Phật Câu Na Hàm Mâu Ni',
+    'Phật Ca Diếp', 'Phật Thích Ca Mâu Ni', 'Phật Trường Thọ (Vô Lượng Thọ)', 'Phật Bảo Quang', 'Phật Long Tôn Vương',
+    'Phật Tinh Tấn Quân', 'Phật Tinh Tấn Hỷ', 'Phật Bảo Hỏa', 'Phật Bảo Nguyệt Quang', 'Phật Hiện Vô Ngu',
+    'Phật Bảo Nguyệt', 'Phật Vô Cấu', 'Phật Ly Cấu', 'Phật Dũng Thí', 'Phật Thanh Tịnh',
+    'Phật Thanh Tịnh Thí', 'Phật Sa Lưu Na', 'Phật Thủy Thiên', 'Phật Kiên Đức', 'Phật Vô Lượng Cúc Quang',
+    'Phật Quang Đức', 'Phật Vô Ưu Đức', 'Phật Na La Diên', 'Phật Công Đức Hoa', 'Phật Liên Hoa Quang Thần Thông',
+    'Phật Tài Công Đức', 'Phật Đức Niệm', 'Phật Thiện Danh Xưng Công Đức', 'Phật Hồng Diệm Đế Tràng Vương', 'Phật A Di Đà'
+  ];
+  if (Array.isArray(GD.THIRTY_FIVE_BUDDHAS)) {
+    GD.THIRTY_FIVE_BUDDHAS.forEach((b, idx) => {
+      if (b && vi35[idx]) b.viName = vi35[idx];
+    });
+  }
+
+  mergeByIndexOrId(GD.EIGHT_BODHISATTVAS, [
+    { viName: 'Bồ Tát Văn Thù Sư Lợi', viDesc: 'Đại Trí Tuệ (Điện Văn Thù)' },
+    { viName: 'Bồ Tát Quán Thế Âm', viDesc: 'Đại Từ Bi (Mở rộng sau)' },
+    { viName: 'Bồ Tát Phổ Hiền', viDesc: 'Đại Hạnh Nguyện (Mở rộng sau)' },
+    { viName: 'Bồ Tát Địa Tạng Vương', viDesc: 'Đại Hiếu Đại Nguyện (Mở rộng sau)' },
+    { viName: 'Bồ Tát Di Lặc', viDesc: 'Từ Tâm Hoan Hỷ (Mở rộng sau)' },
+    { viName: 'Bồ Tát Đại Thế Chí', viDesc: 'Ánh Sáng Trí Tuệ (Mở rộng sau)' },
+    { viName: 'Bồ Tát Hư Không Tạng', viDesc: 'Kho Tàng Phước Tuệ (Mở rộng sau)' },
+    { viName: 'Bồ Tát Trừ Cái Chướng', viDesc: 'Thanh Tịnh Trừ Chướng (Mở rộng sau)' }
+  ]);
+
+  if (GD.MANJUSHRI_DATA) {
+    GD.MANJUSHRI_DATA.viName = 'Bồ Tát Văn Thù Sư Lợi';
+    GD.MANJUSHRI_DATA.viTitle = 'Đại Trí Văn Thù Sư Lợi Bồ Tát';
+    GD.MANJUSHRI_DATA.viWishAndBenefit = 'Nguyện cho mọi em nhỏ có trí tuệ sáng suốt, ham học hỏi và tâm từ bi để vui học giúp đời.';
+    GD.MANJUSHRI_DATA.viMantraName = 'Chú Tâm Bồ Tát Văn Thù';
+    GD.MANJUSHRI_DATA.viMantraText = 'Om A Ra Pa Ca Na Dhih — Án A Ra Ba Tra Na Đế';
+  }
+
+  mergeByIndexOrId(GD.QIFO_LOTUS_PONDS, [
+    { id: 'qifo_pond_1', viName: '1. Hoa Ưu Bát La (Sen Xanh Tím)', viTitle: 'Hồ 1 · Hoa Ưu Bát La', viDesc: 'Trồng hoa sen xanh tím Ưu Bát La dọc lối lên Điện Thất Phật (+5 Công Đức).', viBenefit: 'Trồng hoa Ưu Bát La giúp tâm lắng trong sáng suốt và tăng trưởng trí tuệ!' },
+    { id: 'qifo_pond_2', viName: '2. Hoa Ba Đầu Ma (Sen Vàng Xanh)', viTitle: 'Hồ 2 · Hoa Ba Đầu Ma', viDesc: 'Trồng hoa sen Ba Đầu Ma dọc lối lên Điện Thất Phật (+5 Công Đức).', viBenefit: 'Trồng hoa Ba Đầu Ma mang đến sức khỏe dồi dào, an khang và hòa thuận!' },
+    { id: 'qifo_pond_3', viName: '3. Hoa Phân Đà Lợi (Sen Trắng)', viTitle: 'Hồ 3 · Hoa Phân Đà Lợi', viDesc: 'Trồng sen trắng Phân Đà Lợi dọc lối lên Điện Thất Phật (+5 Công Đức).', viBenefit: 'Trồng sen trắng Phân Đà Lợi giúp tâm thanh tịnh không vướng bụi trần!' },
+    { id: 'qifo_pond_4', viName: '4. Hoa Câu Vật Đầu (Sen Hồng)', viTitle: 'Hồ 4 · Hoa Câu Vật Đầu', viDesc: 'Trồng sen hồng Câu Vật Đầu dọc lối lên Điện Thất Phật (+5 Công Đức).', viBenefit: 'Trồng sen hồng Câu Vật Đầu khiến con đường lễ Phật tràn ngập niềm vui!' }
+  ]);
+
+  mergeByIndexOrId(GD.CHANGSHOU_FLOWER_GARDENS, [
+    { id: 'flower_garden_1', viName: '1. Vườn Mẫu Đơn Cát Tường', viTitle: '1. Vườn Mẫu Đơn Cát Tường', viDesc: 'Trồng hoa mẫu đơn cát tường bên đường lên Điện Trường Thọ (+5 Công Đức).', viBenefit: 'Trồng hoa mẫu đơn mang lại hơi ấm, lòng nhân ái và niềm vui cho mọi hành giả.' },
+    { id: 'flower_garden_2', viName: '2. Vườn Cúc Vàng & Phong Lan', viTitle: '2. Vườn Cúc Vàng & Phong Lan', viDesc: 'Trồng hoa cúc vàng và phong lan thơm nuôi dưỡng sự nhẫn nại dịu hiền (+5 Công Đức).', viBenefit: 'Trồng hoa cúc và phong lan giúp nuôi dưỡng lòng kiên nhẫn và tâm hương thanh khiết.' },
+    { id: 'flower_garden_3', viName: '3. Vườn Hoa Thất Bảo Trời Tây', viTitle: '3. Vườn Hoa Thất Bảo', viDesc: 'Trồng hoa bảy báu tô điểm cảnh giới đỉnh núi Điện Trường Thọ (+5 Công Đức).', viBenefit: 'Trồng hoa bảy báu làm trang nghiêm đạo tràng Trường Thọ với sức sống tươi trẻ!' }
+  ]);
+
+  mergeByIndexOrId(GD.CHANGSHOU_LOTUS_PONDS, [
+    { id: 'lotus_pond_1', viName: '1. Hoa Ưu Bát La (Sen Xanh Tím)', viTitle: 'Hồ 1 · Hoa Ưu Bát La', viDesc: 'Trồng hoa sen xanh tím Ưu Bát La nhụy vàng rực rỡ (+5 Công Đức).', viBenefit: 'Trồng hoa Ưu Bát La khơi dậy sự sáng suốt bình an và trí tuệ vô biên.' },
+    { id: 'lotus_pond_2', viName: '2. Hoa Ba Đầu Ma (Sen Vàng Xanh)', viTitle: 'Hồ 2 · Hoa Ba Đầu Ma', viDesc: 'Trồng hoa sen Ba Đầu Ma đài vàng rạng rỡ (+5 Công Đức).', viBenefit: 'Trồng hoa Ba Đầu Ma mang lại sinh khí dồi dào, mạnh khỏe và bình an.' },
+    { id: 'lotus_pond_3', viName: '3. Hoa Phân Đà Lợi (Sen Trắng)', viTitle: 'Hồ 3 · Hoa Phân Đà Lợi', viDesc: 'Trồng sen trắng tinh khôi trăm cánh (+5 Công Đức).', viBenefit: 'Trồng sen trắng Phân Đà Lợi thanh lọc tâm hồn và mang lại an lạc thanh khiết.' },
+    { id: 'lotus_pond_4', viName: '4. Hoa Câu Vật Đầu (Sen Hồng)', viTitle: 'Hồ 4 · Hoa Câu Vật Đầu', viDesc: 'Trồng sen hồng cánh kép rạng ngời (+5 Công Đức).', viBenefit: 'Trồng sen hồng Câu Vật Đầu làm ngập tràn đạo tràng trong từ bi và hỷ lạc!' }
+  ]);
+
+  if (GD.CHANGSHOU_DATA) {
+    GD.CHANGSHOU_DATA.viName = 'Phật Trường Thọ (Vô Lượng Thọ Như Lai)';
+    GD.CHANGSHOU_DATA.viTitle = 'Đức Phật Vô Lượng Thọ · Vô Lượng Quang';
+    GD.CHANGSHOU_DATA.viWishAndBenefit = 'Nguyện thiện tri thức trụ thế lâu dài, gia đình mạnh khỏe, thế giới hòa bình, phước tuệ tăng trưởng, tiêu trừ tật bệnh tai ương, không nhiễm dịch bệnh, tránh mọi tai nạn bất ngờ.';
+    GD.CHANGSHOU_DATA.viMantraName = 'Chú Tâm Phật Trường Thọ';
+    GD.CHANGSHOU_DATA.viMantraBenefit = GD.CHANGSHOU_DATA.viWishAndBenefit;
+  }
+
+  if (GD.PRAYER_SKILLS) {
+    if (GD.PRAYER_SKILLS.amitofo) GD.PRAYER_SKILLS.amitofo.viName = 'Nam Mô A Di Đà Phật';
+    if (GD.PRAYER_SKILLS.om_mani) GD.PRAYER_SKILLS.om_mani.viName = 'Lục Tự Đại Minh Chú (Om Mani Padme Hum)';
+  }
+
+  mergeByIndexOrId(GD.TASK_MAP_STOPS, [
+    { id: 'changshou_map', viShortName: 'Điện Trường Thọ', viName: 'Trạm 1 · Bản Đồ Cảnh Giới Trường Thọ', viBuddhaName: 'Phật Trường Thọ (Vô Lượng Thọ Như Lai)', viDesc: 'Mở khóa khi đạt ≥ 3 Điểm Giải Thoát và đã đảnh lễ đủ 11 vị Phật & Bồ Tát ở Bản Đồ Chính!' },
+    { id: 'stop_2', viShortName: 'Phật Dược Sư', viName: 'Trạm 2 · Cõi Tịnh Lưu Ly Phương Đông', viBuddhaName: 'Phật Dược Sư Lưu Ly Quang', viDesc: 'Chiêm bái ánh sáng xanh chữa lành và 12 đại nguyện của Phật Dược Sư.' },
+    { id: 'stop_3', viShortName: 'Quán Âm', viName: 'Trạm 3 · Rừng Trăng Từ Bi', viBuddhaName: 'Quán Thế Âm Bồ Tát', viDesc: 'Lắng nghe âm thanh thế gian bằng lòng đại từ đại bi.' },
+    { id: 'stop_4', viShortName: 'Phổ Hiền', viName: 'Trạm 4 · Đỉnh Nga Mi Thập Đại Nguyện Vương', viBuddhaName: 'Phổ Hiền Bồ Tát', viDesc: 'Thực hành Mười Đại Nguyện Vương trong đời sống mỗi ngày.' },
+    { id: 'stop_5', viShortName: 'Địa Tạng', viName: 'Trạm 5 · Thung Lũng Cửu Hoa Đại Nguyện', viBuddhaName: 'Địa Tạng Vương Bồ Tát', viDesc: 'Tôn vinh lòng hiếu đạo và đại nguyện kiên cố cứu giúp chúng sinh.' },
+    { id: 'stop_6', viShortName: 'Tỳ Lô Giá Na', viName: 'Trạm 6 · Bảo Điện Ánh Sáng Đại Nhật', viBuddhaName: 'Phật Tỳ Lô Giá Na', viDesc: 'Chứng ngộ ánh sáng phổ chiếu không bóng tối trong tự tâm.' },
+    { id: 'stop_7', viShortName: 'Bất Động Như Lai', viName: 'Trạm 7 · Đỉnh Kim Cương Bất Động', viBuddhaName: 'Phật A Súc (Bất Động Như Lai)', viDesc: 'Chuyển hóa sân giận thành Đại Viên Kính Trí trong sáng.' },
+    { id: 'stop_8', viShortName: 'Bảo Sinh Như Lai', viName: 'Trạm 8 · Vườn Bố Thí Bảo Sinh Phương Nam', viBuddhaName: 'Phật Bảo Sinh', viDesc: 'Khám phá lòng rộng lượng vô biên và Phật tính quý báu nơi muôn loài.' },
+    { id: 'stop_9', viShortName: 'Phật A Di Đà', viName: 'Trạm 9 · Biển Sen Tịnh Độ Tây Phương', viBuddhaName: 'Nam Mô Phật A Di Đà', viDesc: 'Bước vào biển sen vàng ánh sáng vô lượng và niềm vui thanh tịnh.' },
+    { id: 'stop_10', viShortName: 'Bất Không Thành Tựu', viName: 'Trạm 10 · Đỉnh Viên Mãn Thành Tựu Phương Bắc', viBuddhaName: 'Phật Bất Không Thành Tựu', viDesc: 'Hoàn thành hành trình 10 trạm với trí tuệ vô úy, công đức và giải thoát viên mãn!' }
+  ]);
+
+  if (GD.WATERFALL_SANCTUARY_DATA) {
+    GD.WATERFALL_SANCTUARY_DATA.viTitle = 'Thác Nước Thanh Lưu';
+  }
+
+  GD.VI_QUIZ_QUESTIONS = [
+    {
+      q: '1. Đức Phật nào được gọi là "Đức Phật Mắt Sáng Tâm Trong", nguyện cho mọi trẻ nhỏ thấy rõ thế gian bằng trái tim chân thật?',
+      options: ['1. Phật Tỳ Bà Thi (Vipassi)', '3. Phật Tỳ Xá Phù (Vessabhu)', '6. Phật Ca Diếp (Kassapa)'],
+      correct: 0
+    },
+    {
+      q: '2. Công đức khi đảnh lễ Đức Phật thứ 2 "Phật Thi Khí (Ánh Sáng Dũng Khí Ấm Áp)" là gì?',
+      options: [
+        'Giúp bạn trở nên can đảm, tự tin và an toàn trước mọi nỗi sợ!',
+        'Giúp bạn nấu súp rau nhanh hơn.',
+        'Cho phép bạn đi ngược chiều kim đồng hồ quanh Bảo Tháp.'
+      ],
+      correct: 0
+    },
+    {
+      q: '3. Đức Phật nào nguyện cho con người, chim chóc và muông thú rừng xanh chung sống bình an như một gia đình?',
+      options: ['5. Phật Câu Na Hàm Mâu Ni', '3. Phật Tỳ Xá Phù (Vessabhu)', '1. Phật Tỳ Bà Thi (Vipassi)'],
+      correct: 1
+    },
+    {
+      q: '4. Lợi ích thù thắng khi đảnh lễ Đức Bổn Sư "7. Phật Thích Ca Mâu Ni" là gì?',
+      options: [
+        'Đánh thức lòng từ bi, trí tuệ nội tâm và phước lành tối thắng!',
+        'Làm trời đổ mưa lớn xuống thung lũng.',
+        'Giấu đi bảy chén nước thanh tịnh.'
+      ],
+      correct: 0
+    }
+  ];
+
+  const VI_UI_MAP = {
+    'Virtue Point': 'Công Đức VP',
+    'Liberation Point': 'Giải Thoát',
+    'Main Map': 'Bản Đồ Chính',
+    'Start': 'Khởi Đầu',
+    '⛰️ Main Map': '⛰️ Bản Đồ Chính',
+    '⛰️ Start': '⛰️ Khởi Đầu',
+    '🏮 Skills': '🏮 Kỹ Năng',
+    '🏪 Store': '🏪 Cửa Hàng',
+    '🗺️ Map': '🗺️ Bản Đồ',
+    '🗺️ Quest Map': '🗺️ Bản Đồ Tu Tập',
+    '👁️ Pure View': '👁️ Thu Gọn UI',
+    '☰ Menu': '☰ Thực Đơn',
+    '👁️ Show UI': '👁️ Hiện Giao Diện',
+    '🧭 Good Deed Hints': '🧭 Hướng Dẫn Việc Thiện',
+    'Reset Progress': 'Đặt Lại Tiến Trình',
+    '📜 Quick Menu': '📜 Menu Nhanh',
+    '✨ Skills': '✨ Kỹ Năng',
+    '🌱 My Space': '🌱 Đạo Tràng Riêng',
+    '🏯 Temple': '🏯 Kiểu Chùa',
+    '📖 7 Buddhas': '📖 Thất Phật',
+    '🧠 Quiz': '🧠 Đố Vui',
+    '🎖️ Stickers': '🎖️ Huy Hiệu',
+    '🍃 Nature: ON': '🍃 Thiên Nhiên: BẬT',
+    '🍃 Nature: OFF': '🍃 Thiên Nhiên: TẮT',
+    '🗣️ Voice: ON': '🗣️ Giọng Đọc: BẬT',
+    '🗣️ Voice: OFF': '🗣️ Giọng Đọc: TẮT',
+    '🔇 Muted': '🔇 Đã Tắt Tiếng',
+    '🔊 Sound': '🔊 Âm Thanh',
+    '🎵 Sanctuary Music: ON': '🎵 Nhạc Thiền: BẬT',
+    '🎵 Sanctuary Music: OFF': '🎵 Nhạc Thiền: TẮT',
+    '🎵 Music: ON': '🎵 Nhạc: BẬT',
+    '🎵 Music: OFF': '🎵 Nhạc: TẮT',
+    '🎵 BGM Vol': '🎵 Âm Lượng Nhạc',
+    '🌊 Waterfall Pure Stream · Forest Meditation': '🌊 Thác Nước Thanh Lưu · Thiền Giữa Rừng',
+    '🎥 Camera': '🎥 Góc Nhìn',
+    '👁️ Pure 3D': '👁️ Chỉ Xem 3D',
+    '🎵 Chant': '🎵 Nhạc Thiền',
+    '🌊 Stream': '🌊 Tiếng Suối',
+    '🔄 Replay': '🔄 Nghe Lại',
+    '🚶 Return to Trail': '🚶 Trở Lại Đường Núi',
+    '🔄 Reset Progress': '🔄 Đặt Lại Tiến Trình',
+    '🏮 Hall Practice (+10 VP)': '🏮 Tu Tập Trong Điện (+10 VP)',
+    '🙏 7 Buddhas': '🙏 Thất Phật',
+    '🚶 Stand': '🚶 Đứng Dậy',
+    '⛰️ Start': '⛰️ Về Khởi Điểm',
+    '▴ Open': '▴ Mở',
+    '▾ Hide': '▾ Ẩn',
+    '1. 🧘 Sit': '1. 🧘 Tọa Thiền',
+    '2. 🙏 Bow 25x': '2. 🙏 Lạy Phật 25 Lạy',
+    '3. 💧 Water': '3. 💧 Cúng Nước',
+    '4. 🪷 Flower': '4. 🪷 Cúng Hoa',
+    '5. 🪔 Incense': '5. 🪔 Dâng Hương',
+    'Palms': 'Chắp Tay',
+    'Bow': 'Lễ Bái',
+    'Stand': 'Đứng Dậy',
+    'Sit': 'Ngồi Thiền',
+    'Muyu': 'Gõ Mõ',
+    'Quests': 'Nhiệm Vụ',
+    '🎨 Character Design': '🎨 Thiết Kế Nhân Vật',
+    '✨ Save Character': '✨ Lưu Thiết Lập',
+    '🏯 Temple & Buddha Studio': '🏯 Thiết Kế Chùa & Tượng Phật',
+    '✨ Apply Temple Design': '✨ Áp Dụng Kiểu Chùa',
+    '🙏 Meet the Seven Buddhas (Name, Wish & Benefit)': '🙏 Chiêm Bái & Tìm Hiểu Bảy Đức Phật Cổ Xưa',
+    '🙏 Meet the Seven Buddhas (Name, Wish & Benefit of Bowing)': '🙏 Chiêm Bái Bảy Đức Phật (Danh Hiệu, Bản Nguyện & Công Đức)',
+    '🏪 Personal Space Store (2 VP Each)': '🏪 Cửa Hàng Đạo Tràng Riêng (2 VP / món)',
+    '🗺️ 10-Stop Map': '🗺️ Bản Đồ 10 Trạm',
+    '🎖️ My Virtue & 7-Buddha Sticker Book': '🎖️ Sổ Huy Hiệu Công Đức & Thất Phật',
+    '🍃 Bodhi Wishing Tree · 菩提树叶祈愿': '🍃 Cây Bồ Đề Nguyện Ước Thiện Lành',
+    '🌳 Close': '🌳 Đóng',
+    '🧠 7-Buddha Wisdom Master Quiz (+30 VP & Golden Crown!)': '🧠 Thử Thách Đố Vui Trí Tuệ Thất Phật (+30 VP & Vương Miện Vàng!)',
+    '🪷 Merit Dedication — 「Hui Xiang」': '🪷 Hồi Hướng Công Đức — 「Hồi Hướng」',
+    '✨ Shared Sky Vision (5s)': '✨ Cảnh Giới Thanh Tịnh Chung (5 giây)',
+    '🪷 100 Recitations of Nanmo Amitofo Complete — Golden Lotus & Clouds Shine Across All Realms!': '🪷 Đã Niệm Tròn 100 Biến Nam Mô A Di Đà Phật — Sen Vàng Mây Lành Tỏa Khắp Mười Phương!',
+    '🌸 Mindful Rest Beneath White Blossoms': '🌸 Tĩnh Tâm Nghỉ Ngơi Dưới Tán Hoa Trắng',
+    'Feel the cool breeze beneath white blossoms, set aside all worries, and rest in peaceful joy.': 'Cảm nhận làn gió mát dưới tán hoa trắng, buông nhẹ âu lo, an trú trong niềm vui thanh tịnh.',
+    '👁️ 3D View': '👁️ Góc Nhìn 3D',
+    '🚶 Stand Up': '🚶 Đứng Dậy Đi Tiếp',
+    '🏛️ Mahavira Hall': '🏛️ Điện Đại Hùng',
+    '🔒 Mahavira Hall': '🔒 Điện Đại Hùng',
+    '⛩️ 7-Buddha Hall': '⛩️ Điện Thất Phật',
+    '🔒 7-Buddha Hall': '🔒 Điện Thất Phật',
+    '✅ 7 Stupas': '✅ 7 Bảo Tháp',
+    '🦁 Manjushri': '🦁 Điện Văn Thù',
+    '✅ Longevity Map': '✅ Điện Trường Thọ',
+    '🏺 Longevity Map': '🏺 Điện Trường Thọ',
+    '✅ 大雄宝殿 Unlocked': '✅ Đã Mở Khóa Điện Đại Hùng',
+    'Little Lama': 'Tiểu Sa Di',
+    'Pure peace': 'Tâm thanh tịnh an hòa',
+    'Pure peace & wisdom': 'Thanh tịnh & trí tuệ',
+    'Health & longevity peace': 'Khỏe mạnh trường thọ an lạc',
+    'Manjushri Bodhisattva': 'Bồ Tát Văn Thù Sư Lợi',
+    'Bodhisattva of Great Wisdom': 'Đại Trí Văn Thù Sư Lợi Bồ Tát',
+    'Amitayus · Longevity Buddha': 'Phật Trường Thọ (Vô Lượng Thọ)',
+    'Buddha of Infinite Life': 'Đức Phật Vô Lượng Thọ Trí',
+    '🔊 Listen': '🔊 Nghe Đọc',
+    'Go': 'Đi Tới',
+    '🧭 Guide': '🧭 Dẫn Đường',
+    '✓ Done': '✓ Xong',
+    '✅ Done': '✅ Đã Xong',
+    '✅ Acknowledge': '✅ Hoan Hỷ Đảnh Lễ',
+    '✅ Acknowledge (+10 VP)': '✅ Chí Thành Đảnh Lễ (+10 VP)',
+    '🙏 Bow & Learn': '🙏 Đảnh Lễ & Học Hỏi',
+    '🙏 Bow Again': '🙏 Đảnh Lễ Lại',
+    '🙏 Bow & Learn (+10 VP)': '🙏 Đảnh Lễ & Học (+10 VP)',
+    'Western Three Saints': 'Tây Phương Tam Thánh',
+    'Left Wall': 'Tường Đèn Trái',
+    'Right Wall': 'Tường Đèn Phải',
+    'Light': 'Thắp Đèn',
+    '← Back': '← Quay Lại',
+    'No, Leave Hall': 'Không, Rời Điện',
+    'Yes, Do 「Hui Xiang」 ✨': 'Có, Làm 「Hồi Hướng」 ✨',
+    '✨ Confirm 「Hui Xiang」 (Liberation +1)': '✨ Xác Nhận 「Hồi Hướng」 (Giải Thoát +1)',
+    'Please select at least one dedication wish!': 'Vui lòng chọn ít nhất một lời nguyện hồi hướng!',
+    '🌍 1. World peace': '🌍 1. Cầu nguyện thế giới hòa bình',
+    '💚 2. People healthy': '💚 2. Cầu nguyện gia đình & mọi người khỏe mạnh',
+    '🪷 3. Reborn in Pure Land': '🪷 3. Nguyện vãng sinh Tịnh Độ Cực Lạc',
+    '😊 4. All beings happy and free from pain': '😊 4. Nguyện hết thảy chúng sinh lìa khổ được vui',
+    '🙏 Before Leaving the Prayer Hall': '🙏 Phát Tâm Hồi Hướng Trước Khi Rời Điện',
+    '🌟 Buddha\'s Wish & Benefit': '🌟 Bản Nguyện & Công Đức Lễ Phật',
+    '🌟 Wish & Benefit · Western Three Saints of 大雄宝殿': '🌟 Bản Nguyện & Công Đức · Tây Phương Tam Thánh Điện Đại Hùng',
+    'Mount Wutai Sutra Reading Corner': 'Góc Đọc Kinh Ngũ Đài Sơn',
+    '✨ Study Table': '✨ Bàn Học Kinh',
+    '📖 Review Study': '📖 Ôn Lại Bài Học',
+    '📖 Sit & Study': '📖 Ngồi Xuống Học',
+    '🌊 Waterfall Trail': '🌊 Lối Vào Thác Nước Thanh Lưu',
+    '🌊 Waterfall Sanctuary (+10 VP)': '🌊 Thác Nước Thanh Lưu (+10 VP)',
+    '🏮 Left Lamp Wall': '🏮 Tường Đèn Quang Minh Trái',
+    '🏮 Right Lamp Wall': '🏮 Tường Đèn Quang Minh Phải',
+    '🪔 Grand Hall Offering Table': '🪔 Bàn Cúng Dường Điện Đại Hùng',
+    '🧘 Meditation Cushions': '🧘 Khu Tọa Thiền Điện Đại Hùng',
+    '👟 Take Off Shoes (Enter Hall)': '👟 Cởi Giày (Vào Điện)',
+    '👞 Put Shoes Back On': '👞 Mang Giày Lại',
+    '⛩️ 7-Buddha Hall (七佛殿)': '⛩️ Điện Thất Phật',
+    '🧘 9 Meditation Mats': '🧘 9 Bồ Đoàn Tọa Thiền',
+    '🪔 7-Buddha Offering Table': '🪔 Bàn Cúng Điện Thất Phật',
+    '⛰️ Teleport to Starting Point': '⛰️ Về Điểm Khởi Đầu',
+    '⛩️ 7-Buddha Prayer Hall': '⛩️ Điện Thất Phật',
+    '🦁 Manjushri Hall': '🦁 Điện Văn Thù',
+    '🧘 20 Meditation Seats': '🧘 20 Chỗ Tọa Thiền',
+    '🪔 Manjushri Offering Table': '🪔 Bàn Cúng Điện Văn Thù',
+    '🦁 Manjushri Bodhisattva': '🦁 Bồ Tát Văn Thù Sư Lợi',
+    '🌙 Water-Moon Mirror Pond': '🌙 Hồ Gương Thủy Nguyệt',
+    '⛩️ Return to Main Map': '⛩️ Về Bản Đồ Chính',
+    '⛰️ Return to Main Map': '⛰️ Về Bản Đồ Chính',
+    '🏺 Longevity Hall (长寿殿)': '🏺 Điện Trường Thọ',
+    '🪔 Changshou Offering Table': '🪔 Bàn Cúng Điện Trường Thọ',
+    '🏺 Amitayus · Longevity Buddha': '🏺 Phật Trường Thọ',
+    'Minimap': 'Bản Đồ Nhỏ',
+    '★ Lit': '★ Đã Thắp',
+    '🏺 长寿殿': '🏺 Điện Trường Thọ',
+    '🙏 Prayer Hall': '🙏 Điện Thất Phật',
+    '🌱 Future': '🌱 Sắp Mở',
+    '★ Visited': '★ Đã Chiêm Bái',
+    '🏔️ 文殊殿': '🏔️ Điện Văn Thù',
+    '🏮 千佛殿 · 35 Buddhas Hall': '🏮 Điện Thiên Phật · 35 Đức Phật',
+    '🏮 千佛殿 · 8 Great Bodhisattvas': '🏮 Điện Thiên Phật · 8 Đại Bồ Tát',
+    'Enter': 'Vào',
+    '✨ Stupa Benefit': '✨ Công Đức Nhiễu Tháp',
+    '✅ Circled': '✅ Đã Nhiễu Xong',
+    '🦁 Enter Manjushri Hall': '🦁 Vào Điện Văn Thù',
+    '🙏 7-Buddha Bow': '🙏 Lễ Thất Phật',
+    '🍃 On Tree': '🍃 Đã Lên Cây',
+    '🍃 Fly Wish': '🍃 Thả Lá Ước',
+    '🎥 Wide Pavilion & Waterfall': '🎥 Toàn Cảnh Thiền Đình & Thác Nước',
+    '🍵 Tea Table & Meditator': '🍵 Cận Cảnh Bàn Trà & Thiền Giả',
+    '🌿 Veranda Overlook': '🌿 Hiên Gỗ Nhìn Ra Hồ Thác'
+  };
+
+  GD.translateToVi = function translateToVi(enText) {
+    const raw = String(enText || '');
+    if (VI_UI_MAP[raw]) return VI_UI_MAP[raw];
+
+    let out = raw;
+    const patterns = [
+      [/^(\d+)\s*\/\s*(\d+)\s*Deeds$/, '$1 / $2 Việc Thiện'],
+      [/^Need (\d+) more for Grand Hall$/, 'Cần thêm $1 việc nữa để mở Điện Đại Hùng'],
+      [/^☸️ Stupas \((\d+)\/7\)$/, '☸️ 7 Bảo Tháp ($1/7)'],
+      [/^🔒 Manjushri \((\d+)\/7\)$/, '🔒 Điện Văn Thù ($1/7)'],
+      [/^🔒 Longevity \((\d+)\/3·(\d+)\/11\)$/, '🔒 Trường Thọ ($1/3·$2/11)'],
+      [/^\+(\d+)\s*VP$/, '+$1 VP'],
+      [/^Bowed: (\d+) \/ 7 Buddhas \(\+10 VP ea\)$/, 'Đã lễ: $1 / 7 Đức Phật (+10 VP mỗi vị)'],
+      [/^✅ All 7 Buddhas Bowed! \(\+70 VP\)$/, '✅ Đã Đảnh Lễ Đủ 7 Đức Phật! (+70 VP)'],
+      [/^Bow: (.+)$/, 'Đảnh lễ: $1'],
+      [/^Circle 7 White Stupas \((\d+)\/7\)$/, 'Nhiễu 7 Bảo Tháp Trắng ($1/7)'],
+      [/^Bow to Manjushri \(Summit\)$/, 'Đảnh Lễ Bồ Tát Văn Thù (Đỉnh Núi)'],
+      [/^Longevity Map Gardens \((\d+)\/(\d+)\)$/, 'Vườn Hoa Trường Thọ ($1/$2)'],
+      [/^Longevity Map Lotus Ponds \((\d+)\/(\d+)\)$/, 'Hồ Sen Trường Thọ ($1/$2)'],
+      [/^Bow to Amitayus \(Stop #1 Map\)$/, 'Đảnh Lễ Phật Trường Thọ (Bản Đồ Trạm 1)'],
+      [/^🧭 Guiding to: (.+)$/, '🧭 Đang dẫn đường tới: $1'],
+      [/^🙏 Bowed to (.+) \+10 VP!$/, '🙏 Đã đảnh lễ $1 +10 VP!'],
+      [/^🙏 You bowed with gratitude to (.+)!$/, '🙏 Bạn đã thành kính đảnh lễ lại $1!'],
+      [/^🙏 Progress: (\d+) \/ 3 Saints$/, '🙏 Tiến độ Tây Phương Tam Thánh: $1 / 3 vị'],
+      [/^Lit (\d+)$/, 'Sáng $1'],
+      [/^Left (\d+)\/(\d+)$/, 'Trái $1/$2'],
+      [/^Right (\d+)\/(\d+)$/, 'Phải $1/$2'],
+      [/^VP (\d+)$/, 'Công Đức $1'],
+      [/^Stupa #(\d+)\/7$/, 'Bảo Tháp #$1/7'],
+      [/^☸️ Circle Stupa #(\d+) Clockwise \(1\/1\)$/, '☸️ Đi Quanh Bảo Tháp #$1 Theo Chiều Kim Đồng Hồ'],
+      [/^In Order \((\d+)\/7\)$/, 'Theo Thứ Tự ($1/7)'],
+      [/^➡️ Go to Next: Stupa #(\d+)$/, '➡️ Tiếp Theo: Bảo Tháp #$1'],
+      [/^Next is #(\d+)$/, 'Tiếp theo là #$1'],
+      [/^☸️ Go to Stupa #(\d+) \(In Order\)$/, '☸️ Hãy Đến Bảo Tháp #$1 Trước'],
+      [/^🙏 Bow (.+)$/, '🙏 Đảnh Lễ $1'],
+      [/^Lit: (\d+) \/ 35 Buddhas$/, 'Đã thắp sáng: $1 / 35 Đức Phật'],
+      [/^Visited: (\d+) \/ 8$/, 'Đã chiêm bái: $1 / 8'],
+      [/^🍃 (\d+) \/ 8 Bodhi Leaf Wishes swaying on the tree$/, '🍃 Hiện có $1 / 8 chiếc lá Bồ Đề nguyện ước đang đong đưa trên cây'],
+      [/^🏮 Offering Lamp Wall · (.+)$/, '🏮 Tường Đèn Cúng Dường · $1'],
+      [/^Benefit: /, 'Công đức: '],
+      [/^-2 VP → \+10 VP · Glows 24h$/, 'Dùng 2 VP → Nhận +10 VP · Sáng 24h'],
+      [/^Glows 24h$/, 'Sáng 24 giờ'],
+      [/Great Strength & Wisdom/i, 'Đại Lực Trí Tuệ Quang Minh'],
+      [/Buddha of Infinite Light/i, 'Phật Vô Lượng Quang Thọ'],
+      [/Great Compassion/i, 'Đại Từ Đại Bi'],
+      [/Mahavira Hall/i, 'Điện Đại Hùng'],
+      [/Seven-Buddha Hall|7-Buddha Hall/i, 'Điện Thất Phật'],
+      [/Manjushri Hall/i, 'Điện Văn Thù'],
+      [/Longevity Hall/i, 'Điện Trường Thọ']
+    ];
+
+    for (const [rx, rep] of patterns) {
+      if (rx.test(out)) {
+        out = out.replace(rx, rep);
+      }
+    }
+    return out;
+  };
+})(window.GAME_DATA);

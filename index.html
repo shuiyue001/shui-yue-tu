@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>水月图</title>
-  <link rel="stylesheet" href="css/style.css?v=20261126" />
+  <link rel="stylesheet" href="css/style.css?v=20261211" />
   <!-- Three.js 3D Engine & GLTFLoader for Custom 3D Models -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -42,7 +42,7 @@
     <!-- Left Card: Avatar + Virtue & Liberation Points -->
     <div class="hud-card" id="top-points-card">
       <div class="player-badge">
-        <div class="avatar-circle" id="hud-avatar" style="overflow:hidden; padding:0;"><img src="assets/little_monk_avatar.jpg?v=20261126" alt="Little Monk" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div>
+        <div class="avatar-circle" id="hud-avatar" style="overflow:hidden; padding:0;"><img src="assets/little_monk_avatar.jpg?v=20261127" alt="Little Monk" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div>
         <div class="player-meta">
           <h3 id="hud-player-name">Little Lama</h3>
           <p id="hud-char-title">🌱 Novice Traveler</p>
@@ -64,6 +64,13 @@
       </div>
     </div>
 
+    <!-- Mobile-Only Slim Top Action Pill (Hidden on desktop; opens Destinations / toggles BGM / opens Menu) -->
+    <div class="hud-card" id="mobile-top-actions">
+      <button type="button" class="hud-btn primary-red" id="btn-mobile-zones" title="景区导航 / Destinations">🗺️ 景区</button>
+      <button type="button" class="hud-btn" id="btn-mobile-bgm" title="音乐开关 / Music">🎵</button>
+      <button type="button" class="hud-btn primary-red" id="btn-mobile-menu" title="菜单 / Menu">☰</button>
+    </div>
+
     <!-- Right Card Stack: Compact Zone Tabs + Menu Drawer Top, Store & Task Map Directly Below 菜单 -->
     <div id="top-right-stack">
       <div class="hud-card scene-tabs" id="top-nav-card">
@@ -79,6 +86,7 @@
       <div id="top-right-sub-bar">
         <div class="online-pilgrims-pill" id="online-pilgrims-pill" title="同游行者 / Online Pilgrims">👥 在线 <span id="online-pilgrims-count">1</span></div>
         <button class="hud-btn" id="btn-top-bgm" tabindex="-1" title="梵音背景音乐 / Sacred Sanctuary Music">🎵 梵音: 关</button>
+        <button class="hud-btn" id="btn-top-bgm-track" tabindex="-1" title="切换背景音乐曲目 / Switch Music Track">🎼 普贤偈</button>
         <div class="top-bgm-vol-wrap" title="调节梵音音量 / Adjust Music Volume" style="display:inline-flex; align-items:center; gap:4px; background:rgba(255,250,235,0.92); border:1.5px solid #d4941c; border-radius:16px; padding:2px 8px;">
           <input type="range" id="top-bgm-volume-slider" tabindex="-1" min="0" max="100" value="20" style="width:66px; accent-color:#b45309; cursor:pointer; vertical-align:middle;" />
           <span id="top-bgm-volume-value" style="font-size:10.5px; font-weight:900; color:#7a1c1c; min-width:26px;">20%</span>
@@ -86,7 +94,12 @@
         <button class="hud-btn" id="btn-top-sky-theme" tabindex="-1" title="切换四时禅境光影 / Switch Atmosphere">🌅 晨曦朝露</button>
         <button class="hud-btn primary-red" id="btn-top-store" tabindex="-1" title="个人空间商城 / Store (2 VP)">🏪 商城</button>
         <button class="hud-btn" id="btn-top-task-map" tabindex="-1" title="十方寻佛地图 / 10-Stop Map">🗺️ 地图</button>
-        <button class="hud-btn lang-toggle-top-btn" id="hud-lang-toggle-btn" tabindex="-1" title="切换中文 / Switch to English">🌐 中文 · EN</button>
+        <div class="hud-lang-switcher" id="hud-lang-switcher" role="group" aria-label="Language">
+          <button type="button" class="hud-btn lang-toggle-top-btn" id="hud-lang-toggle-btn" tabindex="-1" title="切换语言 / Switch Language / Đổi ngôn ngữ">🌐</button>
+          <button type="button" class="lang-choice-btn active" data-lang-choice="zh" tabindex="-1">中文</button>
+          <button type="button" class="lang-choice-btn" data-lang-choice="en" tabindex="-1">EN</button>
+          <button type="button" class="lang-choice-btn" data-lang-choice="vi" tabindex="-1">Tiếng Việt</button>
+        </div>
       </div>
     </div>
   </header>
@@ -150,6 +163,21 @@
         <span id="bgm-volume-label" style="font-size:11.5px; font-weight:800; color:#6b2d12; white-space:nowrap;">🎵 梵音音量</span>
         <input type="range" id="bgm-volume-slider" min="0" max="100" value="20" style="flex:1; accent-color:#b45309; cursor:pointer;" />
         <span id="bgm-volume-value" style="font-size:11.5px; font-weight:800; color:#7a1c1c; min-width:34px; text-align:right;">20%</span>
+      </div>
+      <div class="menu-bgm-row" style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:6px; background:rgba(255,248,230,0.85); border:1.5px solid #e6c57a; border-radius:8px; padding:6px 10px;">
+        <span id="menu-bgm-label" style="font-size:11.5px; font-weight:800; color:#6b2d12; white-space:nowrap;">🎼 曲目</span>
+        <div class="menu-bgm-btns" style="display:flex; gap:4px; flex-wrap:wrap;">
+          <button type="button" class="lang-choice-btn active" data-bgm-track="puxian">普贤偈</button>
+          <button type="button" class="lang-choice-btn" data-bgm-track="fanyin">清净梵音</button>
+        </div>
+      </div>
+      <div class="menu-lang-row" style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:6px; background:rgba(255,248,230,0.85); border:1.5px solid #e6c57a; border-radius:8px; padding:6px 10px;">
+        <span id="menu-lang-label" style="font-size:11.5px; font-weight:800; color:#6b2d12; white-space:nowrap;">🌐 语言</span>
+        <div class="menu-lang-btns" style="display:flex; gap:4px; flex-wrap:wrap;">
+          <button type="button" class="lang-choice-btn active" data-lang-choice="zh">中文</button>
+          <button type="button" class="lang-choice-btn" data-lang-choice="en">English</button>
+          <button type="button" class="lang-choice-btn" data-lang-choice="vi">Tiếng Việt</button>
+        </div>
       </div>
     </div>
 
@@ -245,6 +273,13 @@
       <span class="minimap-cardinal e" id="minimap-dir-e">东</span>
       <canvas id="temple-minimap-canvas" width="144" height="144"></canvas>
     </div>
+  </div>
+
+  <!-- Floating Camera Zoom Controls (Great for Phones, Tablets & Trackpads) -->
+  <div id="mobile-zoom-controls" aria-label="Camera Zoom">
+    <button type="button" class="zoom-ctrl-btn" id="btn-zoom-in" title="拉近视角 / Zoom In">＋</button>
+    <button type="button" class="zoom-ctrl-btn" id="btn-zoom-out" title="拉远视角 / Zoom Out">－</button>
+    <button type="button" class="zoom-ctrl-btn" id="btn-zoom-reset" title="重置视角 / Reset View">⌖</button>
   </div>
 
   <!-- On-Screen Touch D-Pad for Juniors / Tablets -->
@@ -627,9 +662,9 @@
   </div>
 
   <!-- Game Scripts -->
-  <script src="js/data.js?v=20261126"></script>
-  <script src="js/audio.js?v=20261126"></script>
-  <script src="js/models3d.js?v=20261126"></script>
-  <script src="js/game.js?v=20261126"></script>
+  <script src="js/data.js?v=20261211"></script>
+  <script src="js/audio.js?v=20261211"></script>
+  <script src="js/models3d.js?v=20261211"></script>
+  <script src="js/game.js?v=20261211"></script>
 </body>
 </html>

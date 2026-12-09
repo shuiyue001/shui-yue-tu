@@ -16,6 +16,7 @@ class BuddhistPracticeGame {
       templeStyleId: 'imperial_gold',
       buddhaMatId: 'gilded_gold',
       skyThemeId: 'morning_gold',
+      bgmTrackId: 'puxian',
       virtuePoints: 0,
       liberationPoints: 0,
       prayerHallUnlocked: false,
@@ -55,15 +56,15 @@ class BuddhistPracticeGame {
     };
 
     this.loadSavedState();
-    // Default Simplified Chinese; user can toggle between 中文 and EN anytime from top HUD
-    if (this.state.lang !== 'en' && this.state.lang !== 'zh') {
+    // Default Simplified Chinese; user can switch between 中文, EN, and Tiếng Việt anytime
+    if (this.state.lang !== 'en' && this.state.lang !== 'zh' && this.state.lang !== 'vi') {
       this.state.lang = 'zh';
     }
     // Buddhist non-differentiation: every player shares the single unified cute Red Tibetan monk
     this.state.charId = 'tibetan_lama';
     this.state.robeColor = '#8c1d18';
     if (!this.state.playerName || this.state.playerName === 'Little Lotus') {
-      this.state.playerName = this.state.lang === 'zh' ? '小沙弥' : 'Little Lama';
+      this.state.playerName = this.state.lang === 'zh' ? '小沙弥' : (this.state.lang === 'vi' ? 'Tiểu Sa Di' : 'Little Lama');
     }
     if (!this.state.bowedBuddhas) this.state.bowedBuddhas = {};
     if (!this.state.bowedThreeBuddhas) this.state.bowedThreeBuddhas = {};
@@ -74,8 +75,14 @@ class BuddhistPracticeGame {
     if (typeof this.state.bgmVolume !== 'number' || !Number.isFinite(this.state.bgmVolume)) {
       this.state.bgmVolume = 0.20;
     }
+    if (this.state.bgmTrackId !== 'puxian' && this.state.bgmTrackId !== 'fanyin') {
+      this.state.bgmTrackId = 'puxian';
+    }
     if (window.templeAudio && typeof window.templeAudio.setBgmVolume === 'function') {
       window.templeAudio.setBgmVolume(this.state.bgmVolume);
+    }
+    if (window.templeAudio && typeof window.templeAudio.setBgmTrack === 'function') {
+      window.templeAudio.setBgmTrack(this.state.bgmTrackId, false);
     }
     this.activeShoeRackKey = 'daxiong';
     this._nearShoeRack = null;
@@ -608,9 +615,9 @@ class BuddhistPracticeGame {
     const container = document.getElementById('game-canvas-container');
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0xd9ecd9);
-    this.scene.fog = new THREE.FogExp2(0xd8ebd8, 0.0036);
+    this.scene.fog = new THREE.FogExp2(0xd8ebd8, 0.0022);
 
-    this.camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 460);
+    this.camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 560);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
@@ -650,11 +657,45 @@ class BuddhistPracticeGame {
     this.scene.add(this.personalSpaceGroup);
     this.personalSpaceGroup.visible = false;
 
-    window.addEventListener('resize', () => {
-      this.camera.aspect = window.innerWidth / window.innerHeight;
-      this.camera.updateProjectionMatrix();
+    this.updateResponsiveCameraLens(true);
+    const onResizeView = () => {
+      this.updateResponsiveCameraLens(false);
       this.renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    };
+    window.addEventListener('resize', onResizeView);
+    window.addEventListener('orientationchange', onResizeView);
+  }
+
+  updateResponsiveCameraLens(isInitial = false) {
+    if (!this.camera) return;
+    const w = Math.max(1, window.innerWidth || 1024);
+    const h = Math.max(1, window.innerHeight || 768);
+    const aspect = w / h;
+    this.camera.aspect = aspect;
+    // Widen vertical FOV on tall phone portrait screens so left-to-right map view isn't clipped
+    const nextFov = aspect < 0.85
+      ? Math.min(68, Math.max(50, Math.round(50 + (0.95 - aspect) * 34)))
+      : 50;
+    this.camera.fov = nextFov;
+    this.camera.updateProjectionMatrix();
+
+    if (isInitial && (w <= 768 || aspect < 0.85)) {
+      // Elevate phone starting angle cleanly over/beside the starting archway beam so view is clear & wide
+      this.cameraDistance = 12.2;
+      this.cameraPitch = 0.56;
+      this.cameraAngle = 0.24;
+    }
+  }
+
+  zoomCamera(delta) {
+    this.cameraDistance = Math.max(5.5, Math.min(38.0, (this.cameraDistance || 8.4) + delta));
+  }
+
+  resetCameraZoom() {
+    const isPhone = (window.innerWidth || 1024) <= 768 || ((window.innerWidth || 1024) / Math.max(1, window.innerHeight || 768)) < 0.85;
+    this.cameraDistance = isPhone ? 12.2 : 8.4;
+    this.cameraPitch = isPhone ? 0.56 : 0.30;
+    if (isPhone) this.cameraAngle = 0.24;
   }
 
   applySkyTheme() {
@@ -1080,18 +1121,18 @@ class BuddhistPracticeGame {
         ctx.arc(pG.x, pG.y, 3.3, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        this._minimapLandmarks.push({ x: wfG.x, z: wfG.z, zh: '瀑布清流', en: 'Waterfall Stream', walkable: true });
+        this._minimapLandmarks.push({ x: wfG.x, z: wfG.z, zh: '瀑布清流', en: 'Waterfall Stream', vi: 'Thác Nước Thanh Lưu', walkable: true });
       }
 
       // Major Halls & Start
       const halls = [
-        { x: 0, z: -20, zh: '大雄宝殿', en: 'Grand Hall', color: '#a51c1c', open: this.canEnterPrayerHall() },
-        { x: -96, z: 4, zh: '七佛殿', en: '7-Buddha Hall', color: '#b45309', open: this.canEnterQifoHall() },
-        { x: 125, z: 4, zh: '文殊殿', en: 'Manjushri Hall', color: '#c27803', open: this.canEnterWenshuHall() },
-        { x: 0, z: 105, zh: '山顶起点', en: 'Start', color: '#2e7d32', open: true }
+        { x: 0, z: -20, zh: '大雄宝殿', en: 'Grand Hall', vi: 'Đ.ĐạiHùng', color: '#a51c1c', open: this.canEnterPrayerHall() },
+        { x: -96, z: 4, zh: '七佛殿', en: '7-Buddha Hall', vi: 'ThấtPhật', color: '#b45309', open: this.canEnterQifoHall() },
+        { x: 125, z: 4, zh: '文殊殿', en: 'Manjushri Hall', vi: 'VănThù', color: '#c27803', open: this.canEnterWenshuHall() },
+        { x: 0, z: 105, zh: '山顶起点', en: 'Start', vi: 'KhởiĐầu', color: '#2e7d32', open: true }
       ];
       halls.forEach((h) => {
-        this._minimapLandmarks.push({ x: h.x, z: h.z, zh: h.zh, en: h.en });
+        this._minimapLandmarks.push({ x: h.x, z: h.z, zh: h.zh, en: h.en, vi: h.vi });
         const p = toPx(h.x, h.z);
         ctx.fillStyle = h.open ? h.color : '#78716c';
         ctx.strokeStyle = '#ffd700';
@@ -1101,7 +1142,8 @@ class BuddhistPracticeGame {
         ctx.fillStyle = '#3b150e';
         ctx.font = 'bold 8.5px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(this.isZh() ? h.zh.slice(0, 3) : h.en.slice(0, 6), p.x, p.y - 6);
+        const shortTxt = this.isZh() ? h.zh.slice(0, 3) : (this.isVi() ? h.vi.slice(0, 8) : h.en.slice(0, 6));
+        ctx.fillText(shortTxt, p.x, p.y - 6);
       });
     } else if (this.currentScene === 'changshou_map') {
       ctx.strokeStyle = '#5bb7d8';
@@ -1180,29 +1222,37 @@ class BuddhistPracticeGame {
     if (lbl) {
       let zoneZh = '水月禅境';
       let zoneEn = 'Monastery Valley';
+      let zoneVi = 'Thung Lũng Thủy Nguyệt';
       if (this.currentScene === 'waterfall_sanctuary') {
         zoneZh = '瀑布清流禅境';
         zoneEn = 'Waterfall Sanctuary';
+        zoneVi = 'Thác Nước Thanh Lưu';
       } else if (this.currentScene === 'changshou_map') {
         zoneZh = '长寿殿圣境';
         zoneEn = 'Longevity Map';
+        zoneVi = 'Bản Đồ Trường Thọ';
       } else if (this.currentScene === 'personal_space') {
         zoneZh = '个人道场';
         zoneEn = 'My Sanctuary';
+        zoneVi = 'Đạo Tràng Riêng';
       } else if (pPos.x > 40) {
         zoneZh = '东峰·五台文殊山';
         zoneEn = 'East · Mt. Wutai';
+        zoneVi = 'Đông · Ngũ Đài Sơn';
       } else if (pPos.x < -30) {
         zoneZh = '西山·七佛花道';
         zoneEn = 'West · 7-Buddha Peak';
+        zoneVi = 'Tây · Đỉnh Thất Phật';
       } else if (pPos.z < 5) {
         zoneZh = '中轴·大雄宝殿';
         zoneEn = 'Grand Hall Court';
+        zoneVi = 'Sân Điện Đại Hùng';
       } else if (pPos.z > 75) {
         zoneZh = '山顶家园起点';
         zoneEn = 'Mountain Start';
+        zoneVi = 'Khởi Điểm Đỉnh Núi';
       }
-      lbl.textContent = `🧭 ${this.t(zoneEn, zoneZh)}`;
+      lbl.textContent = `🧭 ${this.t(zoneEn, zoneZh, zoneVi)}`;
     }
   }
 
@@ -2808,7 +2858,7 @@ class BuddhistPracticeGame {
       plaquePivot.add(cord);
 
       // Sculpted 3D Bodhi Leaf carrying the Wish!
-      const shortTitle = (this.isZh() ? (wish.zhTitle || wish.title) : wish.title).replace(/^\d+\.\s*/, '');
+      const shortTitle = this.dField(wish, 'title', 'zhTitle', 'viTitle').replace(/^\d+\.\s*/, '');
       const author = (typeof selectedMap[wish.id] === 'string' && selectedMap[wish.id]) ? selectedMap[wish.id] : this.state.playerName;
       const plaqueTex = this.createWishPlaqueTexture(wish.emoji, shortTitle, author);
       const leafWishMesh = window.TempleModels3D.createBodhiWishLeafMesh(plaqueTex, 0.92);
@@ -2862,7 +2912,7 @@ class BuddhistPracticeGame {
     const deed = window.GAME_DATA.GOOD_DEEDS.find((d) => d.id === 'good_wishes');
     if (deed) {
       const firstTime = !this.state.completedDeeds['good_wishes'];
-      const shortTitle = (this.isZh() ? (chosen.zhTitle || chosen.title) : chosen.title).replace(/^\d+\.\s*/, '');
+      const shortTitle = this.dField(chosen, 'title', 'zhTitle', 'viTitle').replace(/^\d+\.\s*/, '');
       this.completeGoodDeedReward(
         deed,
         firstTime ? `${chosen.emoji} ${shortTitle} (+2 VP)!` : `🍃 ${shortTitle}`
@@ -2902,7 +2952,7 @@ class BuddhistPracticeGame {
     const treeBase = new THREE.Vector3(deedPos.x, terrainY, deedPos.z);
 
     // Spawn luminous flying Bodhi Leaf rising from near the Vajrasana Seat to the tree branch!
-    const shortTitle = (this.isZh() ? (chosenWish.zhTitle || chosenWish.title) : chosenWish.title).replace(/^\d+\.\s*/, '');
+    const shortTitle = this.dField(chosenWish, 'title', 'zhTitle', 'viTitle').replace(/^\d+\.\s*/, '');
     const author = this.state.playerName || this.t('Little Lama', '小沙弥');
     const leafTex = this.createWishPlaqueTexture(chosenWish.emoji, shortTitle, author);
     const flyingLeaf = window.TempleModels3D.createBodhiWishLeafMesh(leafTex, 1.15);
@@ -3011,9 +3061,8 @@ class BuddhistPracticeGame {
       wishes.forEach((w) => {
         const isSel = this._selectedWishId === w.id;
         const alreadyHung = !!(this.state.wishesSelected && this.state.wishesSelected[w.id]);
-        const shortName = this.isZh()
-          ? (w.zhTitle || w.title).replace(/^\d+\.\s*/, '')
-          : w.title.replace(/^\d+\.\s*Wishing\s*(for\s*)?/i, '');
+        const shortName = this.dField(w, 'title', 'zhTitle', 'viTitle')
+          .replace(/^\d+\.\s*(Wishing\s*(for\s*)?)?/i, '');
         const card = document.createElement('div');
         card.className = `wish-card ${isSel ? 'selected' : ''} ${alreadyHung ? 'hung-on-tree' : ''}`;
         card.innerHTML = `
@@ -3320,11 +3369,11 @@ class BuddhistPracticeGame {
         this.daxiongSpotlight.visible = true;
       }
 
-      const displayName = `${threeIdx + 1}. ${this.isZh() ? cur.cnName : cur.name}`;
+      const displayName = `${threeIdx + 1}. ${this.bName(cur)}`;
       this.startCutscene({
         emoji: '🙏',
-        title: this.t(`Bowing to ${cur.name}`, `顶礼敬拜 ${cur.shortCnName}`),
-        subtitle: `"${this.dField(cur, 'buddhaWish', 'zhBuddhaWish')}"`,
+        title: this.t(`Bowing to ${cur.name}`, `顶礼敬拜 ${cur.shortCnName}`, `Đảnh lễ ${this.bName(cur, true)}`),
+        subtitle: `"${this.dField(cur, 'buddhaWish', 'zhBuddhaWish', 'viBuddhaWish')}"`,
         targetPos: new THREE.Vector3(cur.altarX, 6.5, -35.0),
         camDistance: 9.5,
         camHeight: 1.5,
@@ -3359,10 +3408,10 @@ class BuddhistPracticeGame {
     const bodyEl = document.getElementById('ack-buddha-body');
     if (!modal || !bodyEl) return;
 
-    const displayName = `${threeIdx + 1}. ${this.isZh() ? cur.cnName : cur.name}`;
+    const displayName = `${threeIdx + 1}. ${this.bName(cur)}`;
     const alreadyBowed = !!(this.state.bowedThreeBuddhas && this.state.bowedThreeBuddhas[threeIdx]);
-    const summarySentence = this.dField(cur, 'wishAndBenefit', 'zhWishAndBenefit');
-    const buddhaTitle = this.dField(cur, 'title', 'zhTitle');
+    const summarySentence = this.dField(cur, 'wishAndBenefit', 'zhWishAndBenefit', 'viWishAndBenefit');
+    const buddhaTitle = this.dField(cur, 'title', 'zhTitle', 'viTitle');
     const spokenText = `${displayName}. ${summarySentence}`;
     const resolvedImg = (window.INLINE_ASSETS && window.INLINE_ASSETS[cur.img]) || cur.img;
 
@@ -3508,11 +3557,11 @@ class BuddhistPracticeGame {
         this.buddhaSpotlight.visible = true;
       }
 
-      const displayNumName = `${buddhaIdx + 1}. ${this.isZh() ? (cur.cnName || cur.name) : cur.name}`;
+      const displayNumName = `${buddhaIdx + 1}. ${this.bName(cur)}`;
       this.startCutscene({
         emoji: '🙏',
-        title: `Bowing to ${displayNumName}`,
-        subtitle: `"${this.dField(cur, 'buddhaWish', 'zhBuddhaWish')}"`,
+        title: this.t(`Bowing to ${displayNumName}`, `顶礼敬拜 ${displayNumName}`, `Đảnh lễ ${displayNumName}`),
+        subtitle: `"${this.dField(cur, 'buddhaWish', 'zhBuddhaWish', 'viBuddhaWish')}"`,
         targetPos: new THREE.Vector3(-103.4, 19.2, worldZ),
         camDistance: 7.4,
         camHeight: 2.6,
@@ -3547,17 +3596,16 @@ class BuddhistPracticeGame {
     const bodyEl = document.getElementById('ack-buddha-body');
     if (!modal || !bodyEl) return;
 
-    const displayNumName = `${buddhaIdx + 1}. ${this.isZh() ? (cur.cnName || cur.name) : cur.name}`;
+    const displayNumName = `${buddhaIdx + 1}. ${this.bName(cur)}`;
     const alreadyBowed = !!(this.state.bowedBuddhas && this.state.bowedBuddhas[buddhaIdx]);
-    const summarySentence = this.isZh()
-      ? (cur.zhWishAndBenefit || `${cur.zhBuddhaWish} ${cur.zhBowBenefit}`)
-      : (cur.wishAndBenefit || `${cur.buddhaWish} ${cur.bowBenefit}`);
-    const buddhaTitle = this.dField(cur, 'title', 'zhTitle');
+    const summarySentence = this.dField(cur, 'wishAndBenefit', 'zhWishAndBenefit', 'viWishAndBenefit')
+      || `${this.dField(cur, 'buddhaWish', 'zhBuddhaWish', 'viBuddhaWish')} ${this.dField(cur, 'bowBenefit', 'zhBowBenefit', 'viBowBenefit')}`;
+    const buddhaTitle = this.dField(cur, 'title', 'zhTitle', 'viTitle');
     const spokenText = `${displayNumName}. ${summarySentence}`;
 
     modal.classList.remove('hidden');
     if (titleEl) {
-      titleEl.textContent = `🙏 ${displayNumName} (${this.t('+10 VP', '+10 功德')})`;
+      titleEl.textContent = `🙏 ${displayNumName} (${this.t('+10 VP', '+10 功德', '+10 Công Đức')})`;
     }
 
     const buddhaImgSrc = cur.img
@@ -3567,7 +3615,7 @@ class BuddhistPracticeGame {
     bodyEl.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div style="font-size:14px; font-weight:800; color:#7a1c1c;">
-          ✨ ${buddhaTitle} (${this.isZh() ? cur.name : cur.cnName})
+          ✨ ${buddhaTitle} (${this.isZh() ? cur.name : (cur.cnName || cur.name)})
         </div>
         <button class="listen-voice-btn" id="btn-ack-speak">${this.t('🔊 Listen', '🔊 朗读')}</button>
       </div>
@@ -3641,67 +3689,70 @@ class BuddhistPracticeGame {
     modal.classList.remove('hidden');
 
     const buddhas = window.GAME_DATA.SEVEN_BUDDHAS || [];
-    const questions = this.isZh()
-      ? [
-          {
-            q: '1. 哪一尊佛被称为「净眼明心之佛」，愿一切孩童以清净诚实之心开启光明智慧？',
-            options: ['1. 毗婆尸佛 (Vipassi)', '3. 毗舍浮佛 (Vessabhu)', '6. 迦叶佛 (Kassapa)'],
-            correct: 0
-          },
-          {
-            q: '2. 礼拜第二尊「尸弃佛（无畏暖光之佛）」有什么殊胜功德？',
-            options: [
-              '赐予坚毅勇气与自信安稳，远离一切恐惧！',
-              '让素汤煮得更快。',
-              '逆时针绕白塔。'
-            ],
-            correct: 0
-          },
-          {
-            q: '3. 哪一尊佛祈愿世间众生与森林动物和平安乐、像一家人一样相处？',
-            options: ['5. 拘那含牟尼佛', '3. 毗舍浮佛 (Vessabhu)', '1. 毗婆尸佛 (Vipassi)'],
-            correct: 1
-          },
-          {
-            q: '4. 礼拜本师「释迦牟尼佛」能获得什么殊胜利益？',
-            options: [
-              '唤醒内心本具的慈悲智慧，得无上加持！',
-              '让山谷下起大雨。',
-              '藏起七净水杯。'
-            ],
-            correct: 0
-          }
-        ]
-      : [
-          {
-            q: '1. Which Buddha is the "Buddha of Clear Eyes & Bright Mind" who wishes for every child to see the world clearly with an honest heart?',
-            options: ['1. Vipassi Buddha', '3. Vessabhu Buddha', '6. Kassapa Buddha'],
-            correct: 0
-          },
-          {
-            q: '2. What is the Benefit of bowing to "2. Sikhi Buddha" (the Buddha of Warm Courage Light)?',
-            options: [
-              'It makes you brave, confident, and safe from fear!',
-              'It helps you cook vegetable soup faster.',
-              'It lets you walk counter-clockwise around the Stupa.'
-            ],
-            correct: 0
-          },
-          {
-            q: '3. Which Buddha wishes for all people, birds, and forest animals to live together safely like one big family?',
-            options: ['5. Konagamana Buddha', '3. Vessabhu Buddha', '1. Vipassi Buddha'],
-            correct: 1
-          },
-          {
-            q: '4. What is the Benefit of bowing to "7. Sakyamuni Buddha" (Our Teacher of Kindness & Awakening)?',
-            options: [
-              'It awakens your inner kindness, wisdom, and greatest blessings!',
-              'It makes it rain on the mountain.',
-              'It hides the 7 water cups.'
-            ],
-            correct: 0
-          }
-        ];
+    const enQuestions = [
+      {
+        q: '1. Which Buddha is the "Buddha of Clear Eyes & Bright Mind" who wishes for every child to see the world clearly with an honest heart?',
+        options: ['1. Vipassi Buddha', '3. Vessabhu Buddha', '6. Kassapa Buddha'],
+        correct: 0
+      },
+      {
+        q: '2. What is the Benefit of bowing to "2. Sikhi Buddha" (the Buddha of Warm Courage Light)?',
+        options: [
+          'It makes you brave, confident, and safe from fear!',
+          'It helps you cook vegetable soup faster.',
+          'It lets you walk counter-clockwise around the Stupa.'
+        ],
+        correct: 0
+      },
+      {
+        q: '3. Which Buddha wishes for all people, birds, and forest animals to live together safely like one big family?',
+        options: ['5. Konagamana Buddha', '3. Vessabhu Buddha', '1. Vipassi Buddha'],
+        correct: 1
+      },
+      {
+        q: '4. What is the Benefit of bowing to "7. Sakyamuni Buddha" (Our Teacher of Kindness & Awakening)?',
+        options: [
+          'It awakens your inner kindness, wisdom, and greatest blessings!',
+          'It makes it rain on the mountain.',
+          'It hides the 7 water cups.'
+        ],
+        correct: 0
+      }
+    ];
+    const questions = (this.isVi() && window.GAME_DATA.VI_QUIZ_QUESTIONS)
+      ? window.GAME_DATA.VI_QUIZ_QUESTIONS
+      : (this.isZh()
+        ? [
+            {
+              q: '1. 哪一尊佛被称为「净眼明心之佛」，愿一切孩童以清净诚实之心开启光明智慧？',
+              options: ['1. 毗婆尸佛 (Vipassi)', '3. 毗舍浮佛 (Vessabhu)', '6. 迦叶佛 (Kassapa)'],
+              correct: 0
+            },
+            {
+              q: '2. 礼拜第二尊「尸弃佛（无畏暖光之佛）」有什么殊胜功德？',
+              options: [
+                '赐予坚毅勇气与自信安稳，远离一切恐惧！',
+                '让素汤煮得更快。',
+                '逆时针绕白塔。'
+              ],
+              correct: 0
+            },
+            {
+              q: '3. 哪一尊佛祈愿世间众生与森林动物和平安乐、像一家人一样相处？',
+              options: ['5. 拘那含牟尼佛', '3. 毗舍浮佛 (Vessabhu)', '1. 毗婆尸佛 (Vipassi)'],
+              correct: 1
+            },
+            {
+              q: '4. 礼拜本师「释迦牟尼佛」能获得什么殊胜利益？',
+              options: [
+                '唤醒内心本具的慈悲智慧，得无上加持！',
+                '让山谷下起大雨。',
+                '藏起七净水杯。'
+              ],
+              correct: 0
+            }
+          ]
+        : enQuestions);
 
     let curQ = 0;
     const renderQuestion = () => {
@@ -3981,10 +4032,16 @@ class BuddhistPracticeGame {
     if (!this.canEnterPrayerHall()) return;
     if (!this.state.daxiongOfferings) this.state.daxiongOfferings = { water: false, flower: false, scent: false };
     if (this.state.daxiongOfferings[type]) {
-      const names = this.isZh()
-        ? { water: '七杯清净水', flower: '供妙莲华', scent: '清净檀香' }
-        : { water: '7 Golden Water Cups', flower: 'Orchid & Lotus Flowers', scent: 'Sacred Sandalwood Incense' };
-      this.showToast(this.t(`✨ Already offered ${names[type]} in 大雄宝殿!`, `✨ 您已在大雄宝殿敬献过 ${names[type]} 啦！`));
+      const names = this.isVi()
+        ? { water: '7 Chén Nước Thanh Tịnh', flower: 'Hoa Sen Tươi Thắm', scent: 'Trầm Hương Thanh Tịnh' }
+        : (this.isZh()
+          ? { water: '七杯清净水', flower: '供妙莲华', scent: '清净檀香' }
+          : { water: '7 Golden Water Cups', flower: 'Orchid & Lotus Flowers', scent: 'Sacred Sandalwood Incense' });
+      this.showToast(this.t(
+        `✨ Already offered ${names[type]} in Mahavira Hall!`,
+        `✨ 您已在大雄宝殿敬献过 ${names[type]} 啦！`,
+        `✨ Bạn đã cúng dường ${names[type]} tại Điện Đại Hùng rồi!`
+      ));
       return;
     }
     this.state.daxiongOfferings[type] = true;
@@ -4201,12 +4258,15 @@ class BuddhistPracticeGame {
     }
 
     if (this.state.offeringsMade[type]) {
-      const names = this.isZh()
-        ? { water: '七杯清净水', flower: '妙莲花', scent: '清净檀香' }
-        : { water: '7 Golden Water Cups', flower: 'Sacred Lotus Flowers', scent: 'Celadon Lotus Incense' };
+      const names = this.isVi()
+        ? { water: '7 Chén Nước Thanh Tịnh', flower: 'Hoa Sen Cúng Phật', scent: 'Lư Trầm Hương Sen Xanh' }
+        : (this.isZh()
+          ? { water: '七杯清净水', flower: '妙莲花', scent: '清净檀香' }
+          : { water: '7 Golden Water Cups', flower: 'Sacred Lotus Flowers', scent: 'Celadon Lotus Incense' });
       this.showToast(this.t(
-        `✨ You have already offered the ${names[type]} in 七佛殿!`,
-        `✨ 您已在七佛殿供桌敬献过 ${names[type]} 啦！`
+        `✨ You have already offered the ${names[type]} in 7-Buddha Hall!`,
+        `✨ 您已在七佛殿供桌敬献过 ${names[type]} 啦！`,
+        `✨ Bạn đã cúng dường ${names[type]} tại Điện Thất Phật rồi!`
       ));
       return;
     }
@@ -4553,9 +4613,11 @@ class BuddhistPracticeGame {
     if (!modal || !bodyEl) return;
 
     modal.classList.remove('hidden');
-    const bkTitle = this.dField(bookData, 'title', 'zhTitle');
-    const bkSub = this.dField(bookData, 'subtitle', 'zhSubtitle') || this.t('Mount Wutai Sutra Reading Corner', '五台山读经亭');
-    const pagesArr = this.isZh() ? (bookData.zhPages || bookData.pages || []) : (bookData.pages || []);
+    const bkTitle = this.dField(bookData, 'title', 'zhTitle', 'viTitle');
+    const bkSub = this.dField(bookData, 'subtitle', 'zhSubtitle', 'viSubtitle') || this.t('Mount Wutai Sutra Reading Corner', '五台山读经亭', 'Góc Đọc Kinh Núi Ngũ Đài');
+    const pagesArr = this.isVi()
+      ? (bookData.viPages || bookData.pages || [])
+      : (this.isZh() ? (bookData.zhPages || bookData.pages || []) : (bookData.pages || []));
     if (titleEl) titleEl.textContent = `📖 ${bkTitle}`;
     const alreadyRead = !!(this.state.readSutras && this.state.readSutras[bookData.id]);
     const pagesHtml = pagesArr.map(
@@ -5868,6 +5930,8 @@ class BuddhistPracticeGame {
     let canvasMouseDown = false;
 
     const canvas = this.renderer.domElement;
+    this._raycaster = raycaster;
+    this._rayMouse = mouse;
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('mousedown', (e) => {
       canvasMouseDown = true;
@@ -5880,7 +5944,7 @@ class BuddhistPracticeGame {
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      this.cameraDistance = Math.max(5.8, Math.min(26.0, this.cameraDistance + e.deltaY * 0.012));
+      this.zoomCamera(e.deltaY * 0.014);
     }, { passive: false });
 
     window.addEventListener('mousemove', (e) => {
@@ -5890,7 +5954,7 @@ class BuddhistPracticeGame {
         this.prevMouseX = e.clientX;
         this.prevMouseY = e.clientY;
         this.cameraAngle -= dx * 0.0068;
-        this.cameraPitch = Math.max(0.16, Math.min(1.15, this.cameraPitch + dy * 0.0052));
+        this.cameraPitch = Math.max(0.16, Math.min(1.18, this.cameraPitch + dy * 0.0052));
         if (Math.abs(dx) > 0.5) {
           this._camManualCooldown = 1.8;
           this._camFollowAlignTimer = 0;
@@ -5905,12 +5969,97 @@ class BuddhistPracticeGame {
       if (!wasCanvasDown || e.target !== canvas) return;
       const distMoved = Math.hypot(e.clientX - downX, e.clientY - downY);
       if (distMoved < 6) {
-        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-        raycaster.setFromCamera(mouse, this.camera);
+        this.handleCanvasTap(e.clientX, e.clientY);
+      }
+    });
 
-        const activeGroup = this.currentScene === 'public_temple' ? this.publicTempleGroup : this.personalSpaceGroup;
-        const hits = raycaster.intersectObjects(activeGroup.children, true);
+    // Touch controls for Mobile Phones & Tablets (1-finger orbit + tap-to-walk/interact, 2-finger pinch-to-zoom)
+    let touchState = { mode: null, prevX: 0, prevY: 0, startX: 0, startY: 0, startTime: 0, startPinchDist: 0, startCamDist: this.cameraDistance, moved: false };
+    const getPinchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.target !== canvas) return;
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        touchState = {
+          mode: 'orbit',
+          prevX: t.clientX,
+          prevY: t.clientY,
+          startX: t.clientX,
+          startY: t.clientY,
+          startTime: Date.now(),
+          startPinchDist: 0,
+          startCamDist: this.cameraDistance,
+          moved: false
+        };
+        this.isDraggingCam = true;
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        touchState.mode = 'pinch';
+        touchState.startPinchDist = Math.max(10, getPinchDist(e.touches[0], e.touches[1]));
+        touchState.startCamDist = this.cameraDistance;
+        touchState.moved = true;
+        this.isDraggingCam = false;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (touchState.mode === 'pinch' && e.touches.length >= 2) {
+        e.preventDefault();
+        const curDist = Math.max(10, getPinchDist(e.touches[0], e.touches[1]));
+        const ratio = touchState.startPinchDist / curDist;
+        this.cameraDistance = Math.max(5.5, Math.min(38.0, touchState.startCamDist * ratio));
+      } else if (touchState.mode === 'orbit' && e.touches.length === 1) {
+        e.preventDefault();
+        const t = e.touches[0];
+        const dx = t.clientX - touchState.prevX;
+        const dy = t.clientY - touchState.prevY;
+        touchState.prevX = t.clientX;
+        touchState.prevY = t.clientY;
+        if (Math.hypot(t.clientX - touchState.startX, t.clientY - touchState.startY) > 10) {
+          touchState.moved = true;
+        }
+        this.cameraAngle -= dx * 0.0078;
+        this.cameraPitch = Math.max(0.16, Math.min(1.18, this.cameraPitch + dy * 0.0060));
+        if (Math.abs(dx) > 0.5) {
+          this._camManualCooldown = 1.8;
+          this._camFollowAlignTimer = 0;
+        }
+      }
+    }, { passive: false });
+
+    const endTouch = (e) => {
+      if (touchState.mode === 'orbit' && !touchState.moved && e.touches.length === 0 && (Date.now() - touchState.startTime) < 360) {
+        const ch = (e.changedTouches && e.changedTouches[0]);
+        if (ch) this.handleCanvasTap(ch.clientX, ch.clientY);
+      }
+      if (e.touches.length === 1) {
+        // After lifting one finger from pinch, transition smoothly to 1-finger orbit without tap
+        const t = e.touches[0];
+        touchState.mode = 'orbit';
+        touchState.prevX = t.clientX;
+        touchState.prevY = t.clientY;
+        touchState.moved = true;
+        this.isDraggingCam = true;
+      } else if (e.touches.length === 0) {
+        touchState.mode = null;
+        this.isDraggingCam = false;
+      }
+    };
+    canvas.addEventListener('touchend', endTouch, { passive: false });
+    canvas.addEventListener('touchcancel', endTouch, { passive: false });
+  }
+
+  handleCanvasTap(clientX, clientY) {
+    if (!this._raycaster || !this._rayMouse || !this.camera) return;
+    const raycaster = this._raycaster;
+    const mouse = this._rayMouse;
+    mouse.x = (clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    mouse.y = -(clientY / Math.max(1, window.innerHeight)) * 2 + 1;
+    raycaster.setFromCamera(mouse, this.camera);
+
+    const activeGroup = this.currentScene === 'public_temple' ? this.publicTempleGroup : this.personalSpaceGroup;
+    const hits = raycaster.intersectObjects(activeGroup.children, true);
         const changshouSeatHit = hits.find(
           (h) => h.object.userData && h.object.userData.changshouSeatIdx !== undefined
         );
@@ -6012,8 +6161,6 @@ class BuddhistPracticeGame {
           this.isAutoCirclingStupa = false;
           this.walkToAndTrigger(groundHit.point, null);
         }
-      }
-    });
   }
 
   walkToAndTrigger(targetVec3, callback, deedTargetId = null) {
@@ -6051,6 +6198,46 @@ class BuddhistPracticeGame {
     if (menuDrawerBtn && rightPanel) {
       menuDrawerBtn.addEventListener('click', () => {
         rightPanel.classList.toggle('collapsed');
+      });
+    }
+    const mobileMenuBtn = document.getElementById('btn-mobile-menu');
+    if (mobileMenuBtn && rightPanel) {
+      mobileMenuBtn.addEventListener('click', () => {
+        rightPanel.classList.toggle('collapsed');
+        const topHudEl = document.getElementById('top-hud');
+        if (topHudEl) topHudEl.classList.remove('mobile-zones-open');
+      });
+    }
+    const mobileZonesBtn = document.getElementById('btn-mobile-zones');
+    const topHudEl = document.getElementById('top-hud');
+    if (mobileZonesBtn && topHudEl) {
+      mobileZonesBtn.addEventListener('click', () => {
+        topHudEl.classList.toggle('mobile-zones-open');
+        if (rightPanel) rightPanel.classList.add('collapsed');
+      });
+      document.querySelectorAll('#top-nav-card .scene-tab, #top-nav-card .hud-btn').forEach((el) => {
+        el.addEventListener('click', () => topHudEl.classList.remove('mobile-zones-open'));
+      });
+    }
+    const zoomInBtn = document.getElementById('btn-zoom-in');
+    if (zoomInBtn) {
+      zoomInBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.zoomCamera(-2.6);
+      });
+    }
+    const zoomOutBtn = document.getElementById('btn-zoom-out');
+    if (zoomOutBtn) {
+      zoomOutBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.zoomCamera(2.8);
+      });
+    }
+    const zoomResetBtn = document.getElementById('btn-zoom-reset');
+    if (zoomResetBtn) {
+      zoomResetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.resetCameraZoom();
       });
     }
     const closeRightPanelBtn = document.getElementById('close-right-panel');
@@ -6102,6 +6289,20 @@ class BuddhistPracticeGame {
         this.toggleLanguage();
       });
     }
+    document.querySelectorAll('[data-lang-choice]').forEach((btn) => {
+      ['keydown', 'keyup'].forEach((evtName) => {
+        btn.addEventListener(evtName, (ev) => {
+          if (ev.code === 'Enter' || ev.code === 'NumpadEnter' || ev.code === 'Space') {
+            ev.preventDefault();
+          }
+        });
+      });
+      btn.addEventListener('click', () => {
+        btn.blur();
+        const choice = btn.dataset.langChoice;
+        if (choice) this.setLanguage(choice);
+      });
+    });
 
     document.getElementById('tab-courtyard').addEventListener('click', () => {
       this.teleportToStartingPoint();
@@ -6203,6 +6404,24 @@ class BuddhistPracticeGame {
     if (bgmBtn) bgmBtn.addEventListener('click', toggleMantraBgm);
     const topBgmBtn = document.getElementById('btn-top-bgm');
     if (topBgmBtn) topBgmBtn.addEventListener('click', toggleMantraBgm);
+    const mobileBgmBtn = document.getElementById('btn-mobile-bgm');
+    if (mobileBgmBtn) mobileBgmBtn.addEventListener('click', toggleMantraBgm);
+
+    document.querySelectorAll('[data-bgm-track]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const tid = btn.dataset.bgmTrack;
+        if (tid) this.selectBgmTrack(tid);
+      });
+    });
+    const topTrackBtn = document.getElementById('btn-top-bgm-track');
+    if (topTrackBtn) {
+      topTrackBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = this.state.bgmTrackId || 'puxian';
+        this.selectBgmTrack(cur === 'puxian' ? 'fanyin' : 'puxian');
+      });
+    }
 
     const bindBgmVolumeSlider = (sliderEl) => {
       if (!sliderEl) return;
@@ -6330,6 +6549,14 @@ class BuddhistPracticeGame {
     const voiceBtn = document.getElementById('btn-voice-toggle');
     if (voiceBtn) {
       voiceBtn.addEventListener('click', () => {
+        if (this.isVi()) {
+          if (window.speechSynthesis) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          voiceBtn.textContent = '🔇 Giọng Đọc: Tắt';
+          this.showToast('📖 Bản Tiếng Việt chỉ hiển thị văn bản (đã tắt đọc giọng tự động).');
+          return;
+        }
         const enabled = window.templeAudio.toggleVoice();
         voiceBtn.textContent = enabled ? this.t('🗣️ Voice: ON', '🗣️ 语音: 开') : this.t('🗣️ Voice: OFF', '🗣️ 语音: 关');
         this.showToast(
@@ -6864,7 +7091,7 @@ class BuddhistPracticeGame {
     tabsContainer.innerHTML = '';
     list.forEach((tb, idx) => {
       const bowed = !!(this.state.bowedThreeBuddhas && this.state.bowedThreeBuddhas[idx]);
-      const bName = this.isZh() ? (tb.shortCnName || tb.name) : tb.name;
+      const bName = this.bName(tb, true);
       const btn = document.createElement('button');
       btn.className = `buddha-tab-btn ${idx === selectedIndex ? 'active' : ''}`;
       btn.textContent = `${idx + 1}. ${bName}${bowed ? ' ✅' : ''}`;
@@ -6874,10 +7101,10 @@ class BuddhistPracticeGame {
 
     const cur = list[selectedIndex] || list[0];
     if (!cur) return;
-    const displayName = `${selectedIndex + 1}. ${this.isZh() ? (cur.cnName || cur.name) : cur.name}`;
-    const curTitle = this.dField(cur, 'title', 'zhTitle');
+    const displayName = `${selectedIndex + 1}. ${this.bName(cur)}`;
+    const curTitle = this.dField(cur, 'title', 'zhTitle', 'viTitle');
     const alreadyBowed = !!(this.state.bowedThreeBuddhas && this.state.bowedThreeBuddhas[selectedIndex]);
-    const summarySentence = this.dField(cur, 'wishAndBenefit', 'zhWishAndBenefit');
+    const summarySentence = this.dField(cur, 'wishAndBenefit', 'zhWishAndBenefit', 'viWishAndBenefit');
     const spokenText = `${displayName}. ${summarySentence}`;
     const imgSrc = (window.INLINE_ASSETS && window.INLINE_ASSETS[cur.img]) || cur.img;
 
@@ -7002,7 +7229,8 @@ class BuddhistPracticeGame {
     const wishButtonsHtml = wishes.map((w, idx) => {
       const zhTitle = w.zh || w.cn || w.en || w.id;
       const enTitle = w.en || zhTitle;
-      const label = this.isZh() ? zhTitle : enTitle;
+      const viTitle = w.vi || enTitle;
+      const label = this.isVi() ? viTitle : (this.isZh() ? zhTitle : enTitle);
       const litWish = activeLamps.filter((l) => l.wishId === w.id);
       const disabled = !canAfford || !hasFreeSlot;
       return `
@@ -7113,6 +7341,7 @@ class BuddhistPracticeGame {
 
     const wishCn = wishObj.zh || wishObj.cn || wishObj.en || wishObj.id;
     const wishEn = wishObj.en || wishCn;
+    const wishVi = wishObj.vi || wishEn;
     const LAMP_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours in-game illumination
 
     // Spend 2 VP first, then record lamp and award +10 VP merit
@@ -7124,6 +7353,7 @@ class BuddhistPracticeGame {
       wishId: wishObj.id,
       wishCn,
       wishEn,
+      wishVi,
       litAt: now,
       expiresAt: now + LAMP_DURATION_MS
     });
@@ -7135,15 +7365,17 @@ class BuddhistPracticeGame {
       : null;
     this.addVirtuePoints(
       10,
-      this.t('🏮 Lamp Merit +10 VP (-2 Spent)', '🏮 供灯祈愿 +10 功德 (已扣 2 功德)'),
+      this.t('🏮 Lamp Merit +10 VP (-2 Spent)', '🏮 供灯祈愿 +10 功德 (已扣 2 功德)', '🏮 Công đức Cúng Đèn +10 VP (Đã dùng 2)'),
       meritPos
     );
 
     const modal = document.getElementById('lamp-lighting-modal');
     if (modal) modal.classList.add('hidden');
 
-    const wishText = this.isZh() ? wishCn : wishEn;
-    const sideName = sideKey === 'left' ? this.t('Left Wall', '左侧供灯墙') : this.t('Right Wall', '右侧供灯墙');
+    const wishText = this.isVi() ? wishVi : (this.isZh() ? wishCn : wishEn);
+    const sideName = sideKey === 'left'
+      ? this.t('Left Wall', '左侧供灯墙', 'Tường Đèn Trái')
+      : this.t('Right Wall', '右侧供灯墙', 'Tường Đèn Phải');
 
     window.templeAudio.playGoodDeedChime();
     if (slot) {
@@ -7200,7 +7432,7 @@ class BuddhistPracticeGame {
     tabsContainer.innerHTML = '';
     window.GAME_DATA.SEVEN_BUDDHAS.forEach((b, idx) => {
       const bowed = !!(this.state.bowedBuddhas && this.state.bowedBuddhas[idx]);
-      const bName = this.isZh() ? (b.cnName || b.name) : b.name;
+      const bName = this.bName(b);
       const btn = document.createElement('button');
       btn.className = `buddha-tab-btn ${idx === selectedIndex ? 'active' : ''}`;
       btn.textContent = `${idx + 1}. ${bName}${bowed ? ' ✅' : ''}`;
@@ -7209,12 +7441,11 @@ class BuddhistPracticeGame {
     });
 
     const cur = window.GAME_DATA.SEVEN_BUDDHAS[selectedIndex];
-    const displayNumName = `${selectedIndex + 1}. ${this.isZh() ? (cur.cnName || cur.name) : cur.name}`;
-    const curTitle = this.dField(cur, 'title', 'zhTitle');
+    const displayNumName = `${selectedIndex + 1}. ${this.bName(cur)}`;
+    const curTitle = this.dField(cur, 'title', 'zhTitle', 'viTitle');
     const alreadyBowed = !!(this.state.bowedBuddhas && this.state.bowedBuddhas[selectedIndex]);
-    const summarySentence = this.isZh()
-      ? (cur.zhWishAndBenefit || `${cur.zhBuddhaWish} ${cur.zhBowBenefit}`)
-      : (cur.wishAndBenefit || `${cur.buddhaWish} ${cur.bowBenefit}`);
+    const summarySentence = this.dField(cur, 'wishAndBenefit', 'zhWishAndBenefit', 'viWishAndBenefit')
+      || `${this.dField(cur, 'buddhaWish', 'zhBuddhaWish', 'viBuddhaWish')} ${this.dField(cur, 'bowBenefit', 'zhBowBenefit', 'viBowBenefit')}`;
     const spokenText = `${displayNumName}. ${summarySentence}`;
 
     const buddhaImgSrc = cur.img
@@ -7467,9 +7698,11 @@ class BuddhistPracticeGame {
           (b.linkedSevenBuddhaIdx !== null &&
             b.linkedSevenBuddhaIdx !== undefined &&
             !!(this.state.bowedBuddhas && this.state.bowedBuddhas[b.linkedSevenBuddhaIdx]));
-        const dispName = this.isZh()
-          ? (b.cnName || b.name)
-          : `<span style="display:block;font-weight:900;color:#7a1c1c;">${b.cnName || ''}</span><span style="display:block;font-size:10px;opacity:0.85;">${b.name}</span>`;
+        const dispName = this.isVi()
+          ? (b.viName || b.name || b.cnName)
+          : (this.isZh()
+            ? (b.cnName || b.name)
+            : `<span style="display:block;font-weight:900;color:#7a1c1c;">${b.cnName || ''}</span><span style="display:block;font-size:10px;opacity:0.85;">${b.name}</span>`);
         const badgeText = isFilled
           ? this.t('★ Lit', '★ 已礼敬')
           : (isChangshouTile
@@ -7501,9 +7734,11 @@ class BuddhistPracticeGame {
       const bodhisattvaTilesHtml = eightBodhisattvas.map((bo) => {
         const isManjushriTile = bo.linkedKey === 'manjushri';
         const isFilled = isManjushriTile && !!this.state.bowedManjushri;
-        const dispName = this.isZh()
-          ? (bo.cnName || bo.name)
-          : `<span style="display:block;font-weight:900;color:#7a1c1c;">${bo.cnName || ''}</span><span style="display:block;font-size:10px;opacity:0.85;">${bo.name}</span>`;
+        const dispName = this.isVi()
+          ? (bo.viName || bo.name || bo.cnName)
+          : (this.isZh()
+            ? (bo.cnName || bo.name)
+            : `<span style="display:block;font-weight:900;color:#7a1c1c;">${bo.cnName || ''}</span><span style="display:block;font-size:10px;opacity:0.85;">${bo.name}</span>`);
         const dispDesc = this.dField(bo, 'desc', 'zhDesc');
         const badgeText = isFilled
           ? this.t('★ Visited', '★ 已朝礼')
@@ -7602,10 +7837,13 @@ class BuddhistPracticeGame {
           modal.classList.add('hidden');
           this.openBuddhaModal(item.linkedSevenBuddhaIdx);
         } else {
-          const bName = this.isZh() ? item.cnName : `${item.cnName} · ${item.name}`;
+          const bName = this.isVi()
+            ? (item.viName || item.name)
+            : (this.isZh() ? item.cnName : `${item.cnName} · ${item.name}`);
           this.showToast(this.t(
             `🌱 ${bName} (#${idx + 1}/35) is reserved for future hall expansion!`,
-            `🌱 「${bName}」（第 ${idx + 1}/35 尊）预留予后续千佛殿扩展开放！`
+            `🌱 「${bName}」（第 ${idx + 1}/35 尊）预留予后续千佛殿扩展开放！`,
+            `🌱 ${bName} (#${idx + 1}/35) được dành cho phần mở rộng Điện Thiên Phật!`
           ));
         }
       });
@@ -7616,7 +7854,7 @@ class BuddhistPracticeGame {
         const idx = parseInt(tile.dataset.bodhisattvaCapIdx, 10);
         const bo = eightBodhisattvas[idx];
         if (!bo) return;
-        const boName = this.isZh() ? bo.cnName : bo.name;
+        const boName = this.bName(bo);
         if (bo.linkedKey === 'manjushri') {
           modal.classList.add('hidden');
           if (this.canCrossEastRiver() && this.canEnterWenshuHall()) {
@@ -7836,33 +8074,66 @@ class BuddhistPracticeGame {
     secondRow.forEach((s, i) => buildNode(s, i + 5, row2El));
   }
 
-  // -------------------- BILINGUAL I18N (SIMPLIFIED CHINESE <-> ENGLISH) --------------------
+  // -------------------- TRILINGUAL I18N (SIMPLIFIED CHINESE <-> ENGLISH <-> VIETNAMESE) --------------------
   isZh() {
-    return !this.state || this.state.lang !== 'en';
+    return !this.state || (this.state.lang !== 'en' && this.state.lang !== 'vi');
   }
 
-  t(enText, zhText) {
+  isVi() {
+    return !!(this.state && this.state.lang === 'vi');
+  }
+
+  bName(obj, short = false) {
+    if (!obj) return '';
+    if (this.isVi()) {
+      return (short && obj.viShortName) ? obj.viShortName : (obj.viName || obj.viShortName || obj.name || obj.cnName || '');
+    }
+    if (this.isZh()) {
+      return (short && obj.shortCnName) ? obj.shortCnName : (obj.cnName || obj.name || '');
+    }
+    return obj.name || obj.cnName || '';
+  }
+
+  t(enText, zhText, viText = null) {
+    if (this.isVi()) {
+      if (viText !== null && viText !== undefined) return viText;
+      if (window.GAME_DATA && typeof window.GAME_DATA.translateToVi === 'function') {
+        return window.GAME_DATA.translateToVi(enText);
+      }
+      return enText;
+    }
     return this.isZh() ? zhText : enText;
   }
 
-  dField(obj, enKey, zhKey) {
+  dField(obj, enKey, zhKey, viKey = null) {
     if (!obj) return '';
+    if (this.isVi()) {
+      const inferredViKey = viKey || ('vi' + enKey.charAt(0).toUpperCase() + enKey.slice(1));
+      if (obj[inferredViKey]) return obj[inferredViKey];
+      const baseEn = obj[enKey] || obj[zhKey] || '';
+      if (window.GAME_DATA && typeof window.GAME_DATA.translateToVi === 'function') {
+        return window.GAME_DATA.translateToVi(baseEn);
+      }
+      return baseEn;
+    }
     return this.isZh() ? (obj[zhKey] || obj[enKey] || '') : (obj[enKey] || obj[zhKey] || '');
   }
 
   setLanguage(lang) {
-    const next = lang === 'en' ? 'en' : 'zh';
+    const next = (lang === 'en' || lang === 'vi') ? lang : 'zh';
     this.state.lang = next;
-    if (next === 'en' && this.state.playerName === '小沙弥') {
-      this.state.playerName = 'Little Lama';
-    } else if (next === 'zh' && this.state.playerName === 'Little Lama') {
-      this.state.playerName = '小沙弥';
+    const defaultNames = { zh: '小沙弥', en: 'Little Lama', vi: 'Tiểu Sa Di' };
+    if (Object.values(defaultNames).includes(this.state.playerName)) {
+      this.state.playerName = defaultNames[next];
     }
     this.saveState();
     this.applyLanguageToDOM();
     this.refreshAllWorldLabelsLanguage();
     this.updateHUD();
     this._lastSpokenPromptId = null;
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
 
     // Live-refresh open panels/modals if visible
     const buddhaModal = document.getElementById('buddha-modal');
@@ -7894,30 +8165,86 @@ class BuddhistPracticeGame {
       this.openTaskMapModal();
     }
 
-    this.showToast(next === 'zh' ? '🌐 已切换为简体中文界面' : '🌐 Switched game language to English');
+    const langToast = next === 'vi'
+      ? '🌐 Đã chuyển ngôn ngữ trò chơi sang Tiếng Việt'
+      : (next === 'en' ? '🌐 Switched game language to English' : '🌐 已切换为简体中文界面');
+    this.showToast(langToast);
   }
 
   toggleLanguage() {
-    this.setLanguage(this.isZh() ? 'en' : 'zh');
+    const order = ['zh', 'en', 'vi'];
+    const cur = (this.state && order.includes(this.state.lang)) ? this.state.lang : 'zh';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    this.setLanguage(next);
+  }
+
+  selectBgmTrack(trackId) {
+    const nextId = (trackId === 'fanyin') ? 'fanyin' : 'puxian';
+    this.state.bgmTrackId = nextId;
+    this._bgmUserDisabled = false;
+    this._mantraAutoStarted = true;
+    this.saveState();
+    if (window.templeAudio && typeof window.templeAudio.setBgmTrack === 'function') {
+      window.templeAudio.setBgmTrack(nextId, !window.templeAudio.muted);
+    }
+    this.syncBgmButtonUI();
+    const tracks = (window.GAME_DATA && window.GAME_DATA.BGM_TRACKS) || [];
+    const meta = tracks.find((t) => t.id === nextId) || { name: nextId, zhName: nextId, viName: nextId };
+    const trackLabel = this.dField(meta, 'name', 'zhName', 'viName');
+    this.showToast(this.t(
+      `🎼 Switched music: ${trackLabel}`,
+      `🎼 已切换背景音乐：${trackLabel}`,
+      `🎼 Đã đổi nhạc nền: ${trackLabel}`
+    ));
   }
 
   syncBgmButtonUI() {
     const playing = !!(window.templeAudio && window.templeAudio.isMantraMusicPlaying());
+    const trackId = (window.templeAudio && typeof window.templeAudio.getBgmTrackId === 'function')
+      ? window.templeAudio.getBgmTrackId()
+      : (this.state.bgmTrackId || 'puxian');
+    const tracks = (window.GAME_DATA && window.GAME_DATA.BGM_TRACKS) || [];
+    const meta = tracks.find((t) => t.id === trackId) || { shortEn: 'Vow Song', shortZh: '普贤偈', shortVi: 'Phổ Hiền' };
+    const shortLabel = this.isVi()
+      ? (meta.shortVi || meta.viName || 'Phổ Hiền')
+      : (this.isZh() ? (meta.shortZh || meta.zhName || '普贤偈') : (meta.shortEn || meta.name || 'Vow Song'));
+
     const bgmBtn = document.getElementById('btn-bgm-toggle');
     if (bgmBtn) {
       bgmBtn.textContent = playing
-        ? this.t('🎵 Sanctuary Music: ON', '🎵 梵音背景音: 开')
-        : this.t('🎵 Sanctuary Music: OFF', '🎵 梵音背景音: 关');
+        ? this.t(`🎵 Music: ON`, `🎵 音乐: 开`, `🎵 Nhạc: Bật`)
+        : this.t(`🎵 Music: OFF`, `🎵 音乐: 关`, `🎵 Nhạc: Tắt`);
     }
     const topBgmBtn = document.getElementById('btn-top-bgm');
     if (topBgmBtn) {
       topBgmBtn.textContent = playing
-        ? this.t('🎵 Music: ON', '🎵 梵音: 开')
-        : this.t('🎵 Music: OFF', '🎵 梵音: 关');
+        ? this.t('🎵 Music: ON', '🎵 音乐: 开', '🎵 Nhạc: Bật')
+        : this.t('🎵 Music: OFF', '🎵 音乐: 关', '🎵 Nhạc: Tắt');
       topBgmBtn.classList.toggle('primary-red', playing);
     }
+    const mobileBgmBtn = document.getElementById('btn-mobile-bgm');
+    if (mobileBgmBtn) {
+      mobileBgmBtn.textContent = playing ? '🎵' : '🔇';
+      mobileBgmBtn.classList.toggle('primary-red', playing);
+    }
+    const topTrackBtn = document.getElementById('btn-top-bgm-track');
+    if (topTrackBtn) {
+      topTrackBtn.textContent = `🎼 ${shortLabel}`;
+    }
+    document.querySelectorAll('[data-bgm-track]').forEach((btn) => {
+      const tid = btn.dataset.bgmTrack;
+      btn.classList.toggle('active', tid === trackId);
+      const tMeta = tracks.find((t) => t.id === tid);
+      if (tMeta) {
+        btn.textContent = this.isVi()
+          ? (tMeta.shortVi || tid)
+          : (this.isZh() ? (tMeta.shortZh || tid) : (tMeta.shortEn || tid));
+      }
+    });
+    const menuBgmLbl = document.getElementById('menu-bgm-label');
+    if (menuBgmLbl) menuBgmLbl.textContent = this.t('🎼 Track', '🎼 曲目', '🎼 Bản Nhạc');
     const volLbl = document.getElementById('bgm-volume-label');
-    if (volLbl) volLbl.textContent = this.t('🎵 BGM Vol', '🎵 梵音音量');
+    if (volLbl) volLbl.textContent = this.t('🎵 BGM Vol', '🎵 音量', '🎵 Âm Lượng');
     const pct = Math.round((typeof this.state.bgmVolume === 'number' ? this.state.bgmVolume : 0.20) * 100);
     const volSlider = document.getElementById('bgm-volume-slider');
     if (volSlider) volSlider.value = String(pct);
@@ -7930,161 +8257,229 @@ class BuddhistPracticeGame {
   }
 
   applyLanguageToDOM() {
+    const vi = this.isVi();
     const zh = this.isZh();
-    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    const activeLang = vi ? 'vi' : (zh ? 'zh' : 'en');
+    document.documentElement.lang = vi ? 'vi' : (zh ? 'zh-CN' : 'en');
 
-    const setText = (sel, en, cn) => {
+    const setText = (sel, en, cn, viText = null) => {
       const el = document.querySelector(sel);
-      if (el) el.textContent = zh ? cn : en;
+      if (el) el.textContent = this.t(en, cn, viText);
     };
-    const setTitle = (sel, en, cn) => {
+    const setTitle = (sel, en, cn, viText = null) => {
       const el = document.querySelector(sel);
-      if (el) el.setAttribute('title', zh ? cn : en);
+      if (el) el.setAttribute('title', this.t(en, cn, viText));
     };
 
-    // Top Language & Action Buttons
+    // Sync active highlight on segmented language selector & Quick Menu row
+    document.querySelectorAll('[data-lang-choice]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.langChoice === activeLang);
+    });
     const langBtn = document.getElementById('hud-lang-toggle-btn');
     if (langBtn) {
-      langBtn.textContent = zh ? '🌐 中文 · EN' : '🌐 EN · 中文';
-      langBtn.title = zh ? 'Switch to English' : '切换为简体中文';
+      langBtn.textContent = '🌐';
+      langBtn.title = this.t(
+        'Cycle Language (中文 / EN / Tiếng Việt)',
+        '切换语言（中文 / EN / Tiếng Việt）',
+        'Chuyển ngôn ngữ (中文 / EN / Tiếng Việt)'
+      );
     }
-    setText('#label-virtue-point', 'Virtue Point', '功德值 VP');
-    setText('#label-liberation-point', 'Liberation Point', '解脱功德');
-    setText('#tab-courtyard', this.currentScene === 'changshou_map' ? '⛰️ Main Map' : '⛰️ Start', this.currentScene === 'changshou_map' ? '⛰️ 主地图' : '⛰️ 起点');
-    setText('#hud-btn-qianfodian', '🏮 Skills', '🏮 技能·千佛');
-    setTitle('#hud-btn-qianfodian', 'Skills & Thousand-Buddha Hall (35 Buddhas · 8 Bodhisattvas)', '打开修行技能与千佛殿（35佛 · 8菩萨）');
-    setText('#btn-top-store', '🏪 Store', '🏪 商城');
-    setTitle('#btn-top-store', 'Store (Buy items in My Space for 2 VP each)', '功德商城（进入个人道场后每件 2 功德购买）');
-    setText('#btn-top-task-map', '🗺️ Map', '🗺️ 地图');
-    setTitle('#btn-top-task-map', '10-Stop Buddha Map (Coming Soon)', '十站寻佛地图（敬请期待）');
-    setText('#btn-menu-store', '🏪 Store', '🏪 商城');
-    setText('#btn-menu-task-map', '🗺️ Quest Map', '🗺️ 寻佛地图');
-    setText('#btn-pure-view', '👁️ Pure View', '👁️ 纯净视角');
-    setTitle('#btn-pure-view', 'Pure Scenery View', '纯净禅意视角');
-    setText('#btn-toggle-menu-drawer', '☰ Menu', '☰ 菜单');
-    setText('#pure-view-exit-btn', '👁️ Show UI', '👁️ 显示界面');
+    setText('#menu-lang-label', '🌐 Language', '🌐 语言', '🌐 Ngôn Ngữ');
+    setText('#label-virtue-point', 'Virtue Point', '功德值 VP', 'Công Đức VP');
+    setText('#label-liberation-point', 'Liberation Point', '解脱功德', 'Công Đức Giải Thoát');
+    setText(
+      '#tab-courtyard',
+      this.currentScene === 'changshou_map' ? '⛰️ Main Map' : '⛰️ Start',
+      this.currentScene === 'changshou_map' ? '⛰️ 主地图' : '⛰️ 起点',
+      this.currentScene === 'changshou_map' ? '⛰️ Bản Đồ Chính' : '⛰️ Khởi Đầu'
+    );
+    setText('#hud-btn-qianfodian', '🏮 Skills', '🏮 技能·千佛', '🏮 Kỹ Năng');
+    setTitle(
+      '#hud-btn-qianfodian',
+      'Skills & Thousand-Buddha Hall (35 Buddhas · 8 Bodhisattvas)',
+      '打开修行技能与千佛殿（35佛 · 8菩萨）',
+      'Kỹ năng & Điện Thiên Phật (35 Phật · 8 Bồ Tát)'
+    );
+    setText('#btn-top-store', '🏪 Store', '🏪 商城', '🏪 Cửa Hàng');
+    setTitle(
+      '#btn-top-store',
+      'Store (Buy items in My Space for 2 VP each)',
+      '功德商城（进入个人道场后每件 2 功德购买）',
+      'Cửa hàng Công Đức (2 Công Đức mỗi món)'
+    );
+    setText('#btn-top-task-map', '🗺️ Map', '🗺️ 地图', '🗺️ Bản Đồ');
+    setTitle('#btn-top-task-map', '10-Stop Buddha Map (Coming Soon)', '十站寻佛地图（敬请期待）', 'Bản đồ 10 trạm tìm Phật');
+    setText('#btn-menu-store', '🏪 Store', '🏪 商城', '🏪 Cửa Hàng');
+    setText('#btn-menu-task-map', '🗺️ Quest Map', '🗺️ 寻佛地图', '🗺️ Bản Đồ Nhiệm Vụ');
+    setText('#btn-pure-view', '👁️ Pure View', '👁️ 纯净视角', '👁️ Cảnh Thuần Khiết');
+    setTitle('#btn-pure-view', 'Pure Scenery View', '纯净禅意视角', 'Góc nhìn phong cảnh thuần khiết');
+    setText('#btn-toggle-menu-drawer', '☰ Menu', '☰ 菜单', '☰ Menu');
+    setText('#btn-mobile-zones', '🗺️ Zones', '🗺️ 景区', '🗺️ Khu Vực');
+    setTitle('#btn-zoom-in', 'Zoom In', '拉近视角', 'Phóng to');
+    setTitle('#btn-zoom-out', 'Zoom Out', '拉远视角', 'Thu nhỏ');
+    setTitle('#btn-zoom-reset', 'Reset View', '重置视角', 'Đặt lại góc nhìn');
+    setText('#pure-view-exit-btn', '👁️ Show UI', '👁️ 显示界面', '👁️ Hiện Giao Diện');
 
     // Online Pilgrims pill
     const pill = document.getElementById('online-pilgrims-pill');
     const countSpan = document.getElementById('online-pilgrims-count');
     if (pill && countSpan) {
       const n = countSpan.textContent || '1';
-      pill.innerHTML = zh
-        ? `👥 在线 <span id="online-pilgrims-count">${n}</span>`
-        : `👥 Online <span id="online-pilgrims-count">${n}</span>`;
+      pill.innerHTML = this.t(
+        `👥 Online <span id="online-pilgrims-count">${n}</span>`,
+        `👥 在线 <span id="online-pilgrims-count">${n}</span>`,
+        `👥 Trực Tuyến <span id="online-pilgrims-count">${n}</span>`
+      );
     }
 
     // Left Side Panel (Good Deed Hints)
-    setText('#side-panel h2', '🧭 Good Deed Hints', '🧭 善行任务指南');
-    setTitle('#reset-deeds-btn', 'Reset Progress', '重置进度');
+    setText('#side-panel h2', '🧭 Good Deed Hints', '🧭 善行任务指南', '🧭 Hướng Dẫn Việc Lành');
+    setTitle('#reset-deeds-btn', 'Reset Progress', '重置进度', 'Đặt lại tiến trình');
 
     // Right Sanctuary Menu Drawer (Kid-Friendly 2 Cards)
-    setText('#right-panel .panel-header h2', '📜 Quick Menu', '📜 快捷菜单');
+    setText('#right-panel .panel-header h2', '📜 Quick Menu', '📜 快捷菜单', '📜 Menu Nhanh');
     const rightCardsH3 = document.querySelectorAll('#right-panel .right-card h3');
-    if (rightCardsH3[0]) rightCardsH3[0].textContent = zh ? '🎒 百宝箱' : '🎒 Treasure Box';
-    if (rightCardsH3[1]) rightCardsH3[1].textContent = zh ? '⚙️ 声音与设置' : '⚙️ Sound & Settings';
+    if (rightCardsH3[0]) rightCardsH3[0].textContent = this.t('🎒 Treasure Box', '🎒 百宝箱', '🎒 Rương Báu Vật');
+    if (rightCardsH3[1]) rightCardsH3[1].textContent = this.t('⚙️ Sound & Settings', '⚙️ 声音与设置', '⚙️ Âm Thanh & Cài Đặt');
 
-    setText('#btn-open-skills-window', '✨ Skills', '✨ 技能·千佛');
-    setText('#tab-personal-space', '🌱 My Space', '🌱 个人道场');
-    setText('#btn-open-temple-designer', '🏯 Temple', '🏯 殿宇样式');
-    setText('#btn-open-buddhas', '📖 7 Buddhas', '📖 认识七佛');
-    setText('#btn-open-quiz', '🧠 Quiz', '🧠 智慧问答');
-    setText('#btn-open-stickers', '🎖️ Stickers', '🎖️ 功德徽章');
+    setText('#btn-open-skills-window', '✨ Skills', '✨ 技能·千佛', '✨ Kỹ Năng');
+    setText('#tab-personal-space', '🌱 My Space', '🌱 个人道场', '🌱 Đạo Tràng Riêng');
+    setText('#btn-open-temple-designer', '🏯 Temple', '🏯 殿宇样式', '🏯 Kiểu Chùa');
+    setText('#btn-open-buddhas', '📖 7 Buddhas', '📖 认识七佛', '📖 7 Đức Phật');
+    setText('#btn-open-quiz', '🧠 Quiz', '🧠 智慧问答', '🧠 Đố Vui Trí Tuệ');
+    setText('#btn-open-stickers', '🎖️ Stickers', '🎖️ 功德徽章', '🎖️ Huy Hiệu');
     if (window.templeAudio) {
       const natPlaying = !!(window.templeAudio.natureGain || window.templeAudio.isNaturePlaying);
-      setText('#btn-nature-toggle', natPlaying ? '🍃 Nature: ON' : '🍃 Nature: OFF', natPlaying ? '🍃 自然音: 开' : '🍃 自然音: 关');
-      setText('#btn-voice-toggle', window.templeAudio.voiceEnabled ? '🗣️ Voice: ON' : '🗣️ Voice: OFF', window.templeAudio.voiceEnabled ? '🗣️ 语音: 开' : '🗣️ 语音: 关');
-      setText('#btn-audio-toggle', window.templeAudio.muted ? '🔇 Muted' : '🔊 Sound', window.templeAudio.muted ? '🔇 静音' : '🔊 音效');
+      setText(
+        '#btn-nature-toggle',
+        natPlaying ? '🍃 Nature: ON' : '🍃 Nature: OFF',
+        natPlaying ? '🍃 自然音: 开' : '🍃 自然音: 关',
+        natPlaying ? '🍃 Thiên Nhiên: Bật' : '🍃 Thiên Nhiên: Tắt'
+      );
+      setText(
+        '#btn-voice-toggle',
+        window.templeAudio.voiceEnabled ? '🗣️ Voice: ON' : '🗣️ Voice: OFF',
+        window.templeAudio.voiceEnabled ? '🗣️ 语音: 开' : '🗣️ 语音: 关',
+        '🔇 Giọng Đọc: Tắt'
+      );
+      setText(
+        '#btn-audio-toggle',
+        window.templeAudio.muted ? '🔇 Muted' : '🔊 Sound',
+        window.templeAudio.muted ? '🔇 静音' : '🔊 音效',
+        window.templeAudio.muted ? '🔇 Tắt Tiếng' : '🔊 Âm Thanh'
+      );
     }
     this.syncBgmButtonUI();
     this.applySkyTheme();
-    setText('#minimap-dir-n', 'N', '北');
-    setText('#minimap-dir-s', 'S', '南');
-    setText('#minimap-dir-w', 'W', '西');
-    setText('#minimap-dir-e', 'E', '东');
-    setText('#waterfall-title-badge', '🌊 Waterfall Pure Stream · Forest Meditation', '🌊 瀑布清流 · 山林禅坐');
-    setText('#btn-waterfall-cam-view', '🎥 Camera', '🎥 视角');
-    setText('#waterfall-music-label', '🎵 Chant', '🎵 禅乐');
-    setText('#waterfall-stream-label', '🌊 Stream', '🌊 流水');
-    setText('#btn-waterfall-replay', '🔄 Replay', '🔄 重听');
-    setText('#btn-exit-waterfall-sanctuary', '🚶 Return to Trail', '🚶 起身返回山道');
+    setText('#minimap-dir-n', 'N', '北', 'B');
+    setText('#minimap-dir-s', 'S', '南', 'N');
+    setText('#minimap-dir-w', 'W', '西', 'T');
+    setText('#minimap-dir-e', 'E', '东', 'Đ');
+    setText('#waterfall-title-badge', '🌊 Waterfall Pure Stream · Forest Meditation', '🌊 瀑布清流 · 山林禅坐', '🌊 Thác Nước Suối Trong · Thiền Rừng');
+    setText('#btn-waterfall-cam-view', '🎥 Camera', '🎥 视角', '🎥 Góc Nhìn');
+    setText('#btn-waterfall-hide-hud', '👁️ Pure 3D View', '👁️ 纯净实景', '👁️ Cảnh Thuần 3D');
+    setText('#waterfall-music-label', '🎵 Chant', '🎵 禅乐', '🎵 Nhạc Thiền');
+    setText('#waterfall-stream-label', '🌊 Stream', '🌊 流水', '🌊 Tiếng Suối');
+    setText('#btn-waterfall-replay', '🔄 Replay', '🔄 重听', '🔄 Nghe Lại');
+    setText('#btn-exit-waterfall-sanctuary', '🚶 Return to Trail', '🚶 起身返回山道', '🚶 Đứng Dậy Về Đường Núi');
     this.updateMinimap(true);
     const shareLink = document.querySelector('#right-panel a[download]');
-    if (shareLink) shareLink.textContent = zh ? '📥 分享版' : '📥 Share';
-    setText('#top-reset-btn', '🔄 Reset Progress', '🔄 重置进度');
+    if (shareLink) shareLink.textContent = this.t('📥 Share', '📥 分享版', '📥 Tải Chia Sẻ');
+    setText('#top-reset-btn', '🔄 Reset Progress', '🔄 重置进度', '🔄 Đặt Lại');
 
     // Bottom Prayer Hall Action Bar (Concise labels)
-    setText('#hall-status-text', '🏮 Hall Practice (+10 VP)', '🏮 殿内修行 (+10 功德)');
-    setText('#btn-hall-learn-buddhas', '🙏 7 Buddhas', '🙏 七佛');
-    setText('#btn-hall-quiz', '🧠 Quiz', '🧠 问答');
-    setText('#btn-leave-mat', '🚶 Stand', '🚶 起身');
-    setText('#btn-hall-teleport-start', '⛰️ Start', '⛰️ 回起点');
+    setText('#hall-status-text', '🏮 Hall Practice (+10 VP)', '🏮 殿内修行 (+10 功德)', '🏮 Tu Tập Trong Điện (+10 VP)');
+    setText('#btn-hall-learn-buddhas', '🙏 7 Buddhas', '🙏 七佛', '🙏 7 Đức Phật');
+    setText('#btn-hall-quiz', '🧠 Quiz', '🧠 问答', '🧠 Đố Vui');
+    setText('#btn-leave-mat', '🚶 Stand', '🚶 起身', '🚶 Đứng Dậy');
+    setText('#btn-hall-teleport-start', '⛰️ Start', '⛰️ 回起点', '⛰️ Về Điểm Đầu');
     const hallBarEl = document.getElementById('meditation-mat-bar');
     const toggleMatBarBtn = document.getElementById('btn-toggle-mat-bar');
     if (toggleMatBarBtn) {
       const isCol = !!(hallBarEl && hallBarEl.classList.contains('mat-bar-collapsed'));
       toggleMatBarBtn.textContent = isCol
-        ? this.t('▴ Open', '▴ 展开')
-        : this.t('▾ Hide', '▾ 收起');
+        ? this.t('▴ Open', '▴ 展开', '▴ Mở')
+        : this.t('▾ Hide', '▾ 收起', '▾ Ẩn');
     }
-    setText('.mat-btn[data-hall-action="1"]', '1. 🧘 Sit', '1. 🧘 打坐');
-    setText('#btn-hall-bow25', '2. 🙏 Bow 25x', '2. 🙏 礼佛25拜');
-    setText('.mat-btn[data-hall-action="3"]', '3. 💧 Water', '3. 💧 供水');
-    setText('.mat-btn[data-hall-action="4"]', '4. 🪷 Flower', '4. 🪷 供花');
-    setText('.mat-btn[data-hall-action="5"]', '5. 🪔 Incense', '5. 🪔 供香');
+    setText('.mat-btn[data-hall-action="1"]', '1. 🧘 Sit', '1. 🧘 打坐', '1. 🧘 Tọa Thiền');
+    setText('#btn-hall-bow25', '2. 🙏 Bow 25x', '2. 🙏 礼佛25拜', '2. 🙏 Lễ 25 Lạy');
+    setText('.mat-btn[data-hall-action="3"]', '3. 💧 Water', '3. 💧 供水', '3. 💧 Dâng Nước');
+    setText('.mat-btn[data-hall-action="4"]', '4. 🪷 Flower', '4. 🪷 供花', '4. 🪷 Dâng Hoa');
+    setText('.mat-btn[data-hall-action="5"]', '5. 🪔 Incense', '5. 🪔 供香', '5. 🪔 Dâng Hương');
 
     // Bottom Sanctuary Dock
-    setText('#dock-btn-palms small', 'Palms', '合掌');
-    setText('#dock-btn-bow small', 'Bow', '礼拜');
+    setText('#dock-btn-palms small', 'Palms', '合掌', 'Chắp Tay');
+    setText('#dock-btn-bow small', 'Bow', '礼拜', 'Đảnh Lễ');
     const isSittingNow = !!(this.seatedScenic || this.poseMode === 'sit' || this.isSeatedOnMat);
-    setText('#dock-sit-label', isSittingNow ? 'Stand' : 'Sit', isSittingNow ? '起身' : '静坐');
+    setText('#dock-sit-label', isSittingNow ? 'Stand' : 'Sit', isSittingNow ? '起身' : '静坐', isSittingNow ? 'Đứng Dậy' : 'Ngồi Thiền');
     const amitofoEl = document.querySelector('#dock-btn-amitofo small');
     const amitofoCountSpan = document.getElementById('dock-amitofo-count');
     if (amitofoEl && amitofoCountSpan) {
       const cVal = amitofoCountSpan.textContent || '0';
-      amitofoEl.innerHTML = zh
-        ? `念佛 <span id="dock-amitofo-count">${cVal}</span>/100`
-        : `Pray <span id="dock-amitofo-count">${cVal}</span>/100`;
+      amitofoEl.innerHTML = this.t(
+        `Pray <span id="dock-amitofo-count">${cVal}</span>/100`,
+        `念佛 <span id="dock-amitofo-count">${cVal}</span>/100`,
+        `Niệm Phật <span id="dock-amitofo-count">${cVal}</span>/100`
+      );
     }
-    setText('#dock-btn-muyu small', 'Muyu', '木鱼');
-    setText('#dock-btn-quests small', 'Quests', '任务');
+    setText('#dock-btn-muyu small', 'Muyu', '木鱼', 'Gõ Mõ');
+    setText('#dock-btn-quests small', 'Quests', '任务', 'Nhiệm Vụ');
 
     const controlsHint = document.querySelector('.controls-hint');
     if (controlsHint) {
-      controlsHint.innerHTML = zh
-        ? '🎮 WASD / 方向键：转向移动（视角自动跟随前方） &nbsp;·&nbsp; 🦘 空格：跳跃 &nbsp;·&nbsp; ⏎ E：互动 &nbsp;·&nbsp; 🙏 L：念佛 &nbsp;·&nbsp; 🖱️ 拖动：自由观景'
-        : '🎮 WASD / Arrows: Steer & Move (Auto-Follow View) &nbsp;·&nbsp; 🦘 Space: Jump &nbsp;·&nbsp; ⏎ E: Interact &nbsp;·&nbsp; 🙏 L: Pray &nbsp;·&nbsp; 🖱️ Drag: Free Look';
+      controlsHint.innerHTML = this.t(
+        '🎮 WASD / Arrows: Steer & Move (Auto-Follow View) &nbsp;·&nbsp; 🦘 Space: Jump &nbsp;·&nbsp; ⏎ E: Interact &nbsp;·&nbsp; 🙏 L: Pray &nbsp;·&nbsp; 🖱️ Drag: Free Look',
+        '🎮 WASD / 方向键：转向移动（视角自动跟随前方） &nbsp;·&nbsp; 🦘 空格：跳跃 &nbsp;·&nbsp; ⏎ E：互动 &nbsp;·&nbsp; 🙏 L：念佛 &nbsp;·&nbsp; 🖱️ 拖动：自由观景',
+        '🎮 WASD / Mũi tên: Di chuyển (Góc nhìn theo sau) &nbsp;·&nbsp; 🦘 Space: Nhảy &nbsp;·&nbsp; ⏎ E: Tương tác &nbsp;·&nbsp; 🙏 L: Niệm Phật &nbsp;·&nbsp; 🖱️ Kéo chuột: Xoay cảnh'
+      );
     }
 
     // Modal Headers & Static Text
-    setText('#char-modal .modal-header h2', '🎨 Character Design', '🎨 角色装扮设定');
-    setText('#save-char-btn', '✨ Save Character', '✨ 保存设置');
-    setText('#temple-modal .modal-header h2', '🏯 Temple & Buddha Studio', '🏯 佛殿建筑与佛像材质工坊');
-    setText('#apply-temple-design-btn', '✨ Apply Temple Design', '✨ 应用殿宇样式');
-    setText('#buddha-modal .modal-header h2', '🙏 Meet the Seven Buddhas (Name, Wish & Benefit)', '🙏 礼敬与认识过去七佛（佛号、本愿与功德）');
-    setText('#personal-modal .modal-header h2', '🏪 Personal Space Store (2 VP Each)', '🏪 个人道场商城（每件物品仅需 2 功德）');
-    setText('#task-map-modal-title', '🗺️ 10-Stop Map', '🗺️ 十站寻佛地图');
-    setText('#sticker-modal .modal-header h2', '🎖️ My Virtue & 7-Buddha Sticker Book', '🎖️ 我的善行与七佛功德徽章册');
-    setText('#wishing-tree-modal .modal-header h2', '🍃 Bodhi Wishing Tree · 菩提树叶祈愿', '🍃 菩提树叶祈愿树');
-    setText('#btn-confirm-hang-wish', '🌳 Close', '🌳 关闭');
-    setText('#buddha-quiz-modal .modal-header h2', '🧠 7-Buddha Wisdom Master Quiz (+30 VP & Golden Crown!)', '🧠 七佛智慧问答挑战 (+30 功德与金冠!)');
-    setText('#huixiang-modal .modal-header h2', '🪷 Merit Dedication — 「Hui Xiang」', '🪷 功德圆满 · 礼佛「回向」');
+    setText('#char-modal .modal-header h2', '🎨 Character Design', '🎨 角色装扮设定', '🎨 Trang Phục Nhân Vật');
+    setText('#save-char-btn', '✨ Save Character', '✨ 保存设置', '✨ Lưu Thiết Lập');
+    setText('#temple-modal .modal-header h2', '🏯 Temple & Buddha Studio', '🏯 佛殿建筑与佛像材质工坊', '🏯 Kiến Trúc Chùa & Tượng Phật');
+    setText('#apply-temple-design-btn', '✨ Apply Temple Design', '✨ 应用殿宇样式', '✨ Áp Dụng Kiểu Chùa');
+    setText('#buddha-modal .modal-header h2', '🙏 Meet the Seven Buddhas (Name, Wish & Benefit)', '🙏 礼敬与认识过去七佛（佛号、本愿与功德）', '🙏 Đảnh Lễ & Tìm Hiểu Bảy Đức Phật Cổ Xưa');
+    setText('#personal-modal .modal-header h2', '🏪 Personal Space Store (2 VP Each)', '🏪 个人道场商城（每件物品仅需 2 功德）', '🏪 Cửa Hàng Đạo Tràng Riêng (2 Công Đức/Món)');
+    setText('#task-map-modal-title', '🗺️ 10-Stop Map', '🗺️ 十站寻佛地图', '🗺️ Bản Đồ 10 Trạm Tìm Phật');
+    setText('#sticker-modal .modal-header h2', '🎖️ My Virtue & 7-Buddha Sticker Book', '🎖️ 我的善行与七佛功德徽章册', '🎖️ Sổ Huy Hiệu Công Đức & Thất Phật');
+    setText('#wishing-tree-modal .modal-header h2', '🍃 Bodhi Wishing Tree · 菩提树叶祈愿', '🍃 菩提树叶祈愿树', '🍃 Cây Bồ Đề Nguyện Ước');
+    setText('#btn-confirm-hang-wish', '🌳 Close', '🌳 关闭', '🌳 Đóng');
+    setText('#buddha-quiz-modal .modal-header h2', '🧠 7-Buddha Wisdom Master Quiz (+30 VP & Golden Crown!)', '🧠 七佛智慧问答挑战 (+30 功德与金冠!)', '🧠 Đố Vui Trí Tuệ Thất Phật (+30 Công Đức & Mão Vàng!)');
+    setText('#huixiang-modal .modal-header h2', '🪷 Merit Dedication — 「Hui Xiang」', '🪷 功德圆满 · 礼佛「回向」', '🪷 Hồi Hướng Công Đức Viên Mãn');
 
     // Overlays
-    setText('.sky-vision-badge', '✨ Shared Sky Vision (5s)', '✨ 圣境圆满 · 全服共赏 (5秒)');
-    setText('.sky-vision-footer', '🪷 100 Recitations of Nanmo Amitofo Complete — Golden Lotus & Clouds Shine Across All Realms!', '🪷 南无阿弥陀佛功德圆满百声 · 金莲祥云遍照十方，同游诸善信皆得瞻仰！');
-    setText('#blossom-rest-title', '🌸 Mindful Rest Beneath White Blossoms', '🌸 花下静坐息心');
-    setText('#blossom-rest-desc', 'Feel the cool breeze beneath white blossoms, set aside all worries, and rest in peaceful joy.', '微风轻拂白花繁枝，万缘放下，静心体会清净法喜。');
-    setText('#btn-blossom-3d-view', '👁️ 3D View', '👁️ 3D 实景');
-    setText('#btn-blossom-stand-up', '🚶 Stand Up', '🚶 起身续行');
+    setText('.sky-vision-badge', '✨ Shared Sky Vision (5s)', '✨ 圣境圆满 · 全服共赏 (5秒)', '✨ Cảnh Giới Thanh Tịnh · Đồng Chiêm Ngưỡng (5s)');
+    setText(
+      '.sky-vision-footer',
+      '🪷 100 Recitations of Nanmo Amitofo Complete — Golden Lotus & Clouds Shine Across All Realms!',
+      '🪷 南无阿弥陀佛功德圆满百声 · 金莲祥云遍照十方，同游诸善信皆得瞻仰！',
+      '🪷 Viên Mãn 100 Câu Nam Mô A Di Đà Phật — Sen Vàng Mây Lành Tỏa Khắp Mười Phương!'
+    );
+    setText('#blossom-rest-title', '🌸 Mindful Rest Beneath White Blossoms', '🌸 花下静坐息心', '🌸 Tĩnh Tâm Nghỉ Dưới Hoa Trắng');
+    setText(
+      '#blossom-rest-desc',
+      'Feel the cool breeze beneath white blossoms, set aside all worries, and rest in peaceful joy.',
+      '微风轻拂白花繁枝，万缘放下，静心体会清净法喜。',
+      'Cảm nhận làn gió mát dưới tán hoa trắng, buông bỏ mọi lo âu và an trụ trong niềm hỷ lạc thanh tịnh.'
+    );
+    setText('#btn-blossom-3d-view', '👁️ 3D View', '👁️ 3D 实景', '👁️ Cảnh 3D');
+    setText('#btn-blossom-stand-up', '🚶 Stand Up', '🚶 起身续行', '🚶 Đứng Dậy');
   }
 
   refreshAllWorldLabelsLanguage() {
-    const zh = this.isZh();
     // 1. Registered static world labels
     (this.bilingualLabels || []).forEach((item) => {
       if (item && item.el) {
-        item.el.innerHTML = zh ? item.zhText : item.enText;
+        item.el.innerHTML = this.t(item.enText, item.zhText, item.viText);
+      }
+    });
+
+    // 1b. Three Buddhas inside Mahavira Hall
+    (window.GAME_DATA.THREE_BUDDHAS_DATA || []).forEach((tbData, idx) => {
+      const el = document.getElementById(`three-buddha-label-${idx}`);
+      if (el) {
+        el.innerHTML = `🙏 ${idx + 1}. ${this.bName(tbData, true)}`;
       }
     });
 
@@ -8092,8 +8487,7 @@ class BuddhistPracticeGame {
     (window.GAME_DATA.SEVEN_BUDDHAS || []).forEach((bData, idx) => {
       const el = document.getElementById(`buddha-world-label-${idx}`);
       if (el) {
-        const bName = zh ? (bData.cnName || bData.name) : bData.name;
-        el.innerHTML = `🙏 ${idx + 1}. ${bName}`;
+        el.innerHTML = `🙏 ${idx + 1}. ${this.bName(bData)}`;
       }
     });
 
@@ -8102,7 +8496,7 @@ class BuddhistPracticeGame {
       const lbl = this.stupaLabels && this.stupaLabels[idx];
       if (lbl) {
         const isDone = !!(this.state.circledStupas && this.state.circledStupas[idx]);
-        const spName = this.dField(sp, 'label', 'zhLabel');
+        const spName = this.dField(sp, 'label', 'zhLabel', 'viLabel');
         lbl.innerHTML = `${isDone ? '✅' : '☸️'} ${spName}`;
       }
     });
@@ -8111,7 +8505,7 @@ class BuddhistPracticeGame {
     (this.sutraStations || []).forEach((st) => {
       if (st && st.labelEl && st.book) {
         const isRead = !!(this.state.readSutras && this.state.readSutras[st.book.id]);
-        const bkTitle = this.dField(st.book, 'title', 'zhTitle');
+        const bkTitle = this.dField(st.book, 'title', 'zhTitle', 'viTitle');
         st.labelEl.innerHTML = `${isRead ? '✅' : '📖'} ${bkTitle}`;
       }
     });
@@ -8121,7 +8515,7 @@ class BuddhistPracticeGame {
     (this.deedStations || []).forEach((st) => {
       if (!st || !st.deed || !st.labelEl || st.deed.groupKey === 'family_home') return;
       const isDone = !!(this.state.completedDeeds && this.state.completedDeeds[st.deed.id]);
-      const lm = this.dField(st.deed, 'landmarkName', 'zhLandmarkName');
+      const lm = this.dField(st.deed, 'landmarkName', 'zhLandmarkName', 'viLandmarkName');
       st.labelEl.innerHTML = `${isDone ? '✅' : '📍 ' + st.deed.emoji} ${lm}`;
     });
   }
@@ -8142,8 +8536,8 @@ class BuddhistPracticeGame {
     if (avatarEl && !avatarEl.querySelector('img')) {
       avatarEl.innerHTML = '<img src="assets/little_monk_avatar.jpg" alt="Little Monk" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />';
     }
-    const dispName = (this.state.playerName === 'Little Lama' || this.state.playerName === '小沙弥')
-      ? this.t('Little Lama', '小沙弥')
+    const dispName = (this.state.playerName === 'Little Lama' || this.state.playerName === '小沙弥' || this.state.playerName === 'Tiểu Sa Di')
+      ? this.t('Little Lama', '小沙弥', 'Tiểu Sa Di')
       : this.state.playerName;
     document.getElementById('hud-player-name').textContent = dispName;
     const rank = this.getCurrentDharmaRank();
@@ -8161,14 +8555,18 @@ class BuddhistPracticeGame {
     const canEnter = this.canEnterPrayerHall();
     const tabHall = document.getElementById('tab-prayer-hall');
     if (tabHall) {
-      tabHall.textContent = canEnter ? this.t('🏛️ Mahavira Hall', '🏛️ 大雄宝殿') : this.t('🔒 Mahavira Hall', '🔒 大雄宝殿');
+      tabHall.textContent = canEnter
+        ? this.t('🏛️ Mahavira Hall', '🏛️ 大雄宝殿', '🏛️ Điện Đại Hùng')
+        : this.t('🔒 Mahavira Hall', '🔒 大雄宝殿', '🔒 Điện Đại Hùng');
       tabHall.classList.toggle('locked', !canEnter);
     }
 
     const canQifo = this.canEnterQifoHall();
     const tabQifo = document.getElementById('tab-qifo-hall');
     if (tabQifo) {
-      tabQifo.textContent = canQifo ? this.t('⛩️ 7-Buddha Hall', '⛩️ 七佛殿') : this.t('🔒 7-Buddha Hall', '🔒 七佛殿');
+      tabQifo.textContent = canQifo
+        ? this.t('⛩️ 7-Buddha Hall', '⛩️ 七佛殿', '⛩️ Điện Thất Phật')
+        : this.t('🔒 7-Buddha Hall', '🔒 七佛殿', '🔒 Điện Thất Phật');
       tabQifo.classList.toggle('locked', !canQifo);
     }
 
@@ -8177,21 +8575,21 @@ class BuddhistPracticeGame {
     const tabStupaEl = document.getElementById('tab-stupa');
     if (tabStupaEl) {
       tabStupaEl.textContent = circledCount >= 7
-        ? this.t('✅ 7 Stupas', '✅ 七佛塔')
-        : this.t(`☸️ Stupas (${circledCount}/7)`, `☸️ 七佛塔 (${circledCount}/7)`);
+        ? this.t('✅ 7 Stupas', '✅ 七佛塔', '✅ Thất Tháp')
+        : this.t(`☸️ Stupas (${circledCount}/7)`, `☸️ 七佛塔 (${circledCount}/7)`, `☸️ Thất Tháp (${circledCount}/7)`);
     }
     const tabWenshuEl = document.getElementById('tab-wenshu-hall');
     if (tabWenshuEl) {
       tabWenshuEl.textContent = canWenshu
-        ? this.t('🦁 Manjushri', '🦁 文殊殿')
-        : this.t(`🔒 Manjushri (${circledCount}/7)`, `🔒 文殊殿 (${circledCount}/7)`);
+        ? this.t('🦁 Manjushri', '🦁 文殊殿', '🦁 Điện Văn Thù')
+        : this.t(`🔒 Manjushri (${circledCount}/7)`, `🔒 文殊殿 (${circledCount}/7)`, `🔒 Điện Văn Thù (${circledCount}/7)`);
       tabWenshuEl.classList.toggle('locked', !canWenshu);
     }
     const tabStartEl = document.getElementById('tab-courtyard');
     if (tabStartEl) {
       tabStartEl.textContent = this.currentScene === 'changshou_map'
-        ? this.t('⛰️ Main Map', '⛰️ 主地图')
-        : this.t('⛰️ Start', '⛰️ 起点');
+        ? this.t('⛰️ Main Map', '⛰️ 主地图', '⛰️ Bản Đồ Chính')
+        : this.t('⛰️ Start', '⛰️ 起点', '⛰️ Khởi Đầu');
     }
 
     const canChangshouMap = this.canEnterChangshouMap();
@@ -8200,8 +8598,14 @@ class BuddhistPracticeGame {
     const tabChangshouEl = document.getElementById('tab-changshou-hall');
     if (tabChangshouEl) {
       tabChangshouEl.textContent = canChangshouMap
-        ? (this.state.bowedChangshou ? this.t('✅ Longevity Map', '✅ 长寿殿') : this.t('🏺 Longevity Map', '🏺 长寿殿'))
-        : this.t(`🔒 Longevity (${lpNow}/3·${bowedSum.bowedCount}/11)`, `🔒 长寿殿 (${lpNow}/3·${bowedSum.bowedCount}/11)`);
+        ? (this.state.bowedChangshou
+          ? this.t('✅ Longevity Map', '✅ 长寿殿', '✅ Điện Trường Thọ')
+          : this.t('🏺 Longevity Map', '🏺 长寿殿', '🏺 Điện Trường Thọ'))
+        : this.t(
+          `🔒 Longevity (${lpNow}/3·${bowedSum.bowedCount}/11)`,
+          `🔒 长寿殿 (${lpNow}/3·${bowedSum.bowedCount}/11)`,
+          `🔒 Trường Thọ (${lpNow}/3·${bowedSum.bowedCount}/11)`
+        );
       tabChangshouEl.classList.toggle('locked', !canChangshouMap);
     }
 
@@ -8209,11 +8613,16 @@ class BuddhistPracticeGame {
     const totalDeeds = window.GAME_DATA.GOOD_DEEDS.length;
     document.getElementById('deeds-progress-text').textContent = this.t(
       `${doneCount} / ${totalDeeds} Deeds`,
-      `${doneCount} / ${totalDeeds} 善行`
+      `${doneCount} / ${totalDeeds} 善行`,
+      `${doneCount} / ${totalDeeds} Việc Lành`
     );
     document.getElementById('hall-unlock-status').textContent = canEnter
-      ? this.t('✅ 大雄宝殿 Unlocked', '✅ 大雄宝殿已开启')
-      : this.t(`Need ${Math.max(0, 5 - doneCount)} more for Grand Hall`, `再完成 ${Math.max(0, 5 - doneCount)} 项开启大雄宝殿`);
+      ? this.t('✅ Mahavira Hall Unlocked', '✅ 大雄宝殿已开启', '✅ Điện Đại Hùng Đã Mở')
+      : this.t(
+        `Need ${Math.max(0, 5 - doneCount)} more for Grand Hall`,
+        `再完成 ${Math.max(0, 5 - doneCount)} 项开启大雄宝殿`,
+        `Cần thêm ${Math.max(0, 5 - doneCount)} việc để mở Đại Hùng`
+      );
 
     const pct = Math.min(100, (doneCount / totalDeeds) * 100);
     document.getElementById('deeds-progress-fill').style.width = `${pct}%`;
@@ -8264,7 +8673,7 @@ class BuddhistPracticeGame {
 
     (window.GAME_DATA.SEVEN_BUDDHAS || []).forEach((b, idx) => {
       const isBowed = !!(this.state.bowedBuddhas && this.state.bowedBuddhas[idx]);
-      const displayNumName = `${idx + 1}. ${this.isZh() ? (b.cnName || b.name) : b.name}`;
+      const displayNumName = `${idx + 1}. ${this.bName(b)}`;
       const bItem = document.createElement('div');
       bItem.className = `deed-item ${isBowed ? 'done' : ''}`;
       bItem.innerHTML = `
@@ -8528,13 +8937,13 @@ class BuddhistPracticeGame {
   }
 
   // -------------------- FLOATING 3D LABELS & FX --------------------
-  addWorldLabel(text, pos3D, sceneFilter, onClick, zhText = null) {
+  addWorldLabel(text, pos3D, sceneFilter, onClick, zhText = null, viText = null) {
     const container = document.getElementById('world-labels');
     const el = document.createElement('div');
     el.className = 'world-label';
-    el.innerHTML = zhText ? this.t(text, zhText) : text;
+    el.innerHTML = zhText ? this.t(text, zhText, viText) : text;
     if (zhText) {
-      this.bilingualLabels.push({ el, enText: text, zhText });
+      this.bilingualLabels.push({ el, enText: text, zhText, viText });
     }
     if (onClick) {
       el.addEventListener('mousedown', (e) => e.stopPropagation());
@@ -10319,8 +10728,8 @@ class BuddhistPracticeGame {
       const camDist = this.isSeatedOnMat
         ? 7.2
         : nearStupa
-          ? Math.max(this.cameraDistance, 11.5)
-          : this.cameraDistance;
+          ? Math.max(this.cameraDistance, 13.5)
+          : Math.max(5.5, Math.min(38.0, this.cameraDistance));
       const pitch = this.isSeatedOnMat ? 0.30 : this.cameraPitch;
       const horizDist = camDist * Math.cos(pitch);
       const camHeight = camDist * Math.sin(pitch) + 0.85;
@@ -10771,9 +11180,9 @@ class BuddhistPracticeGame {
         this._nearbyThreeBuddhaIdx = bestTIdx;
         const curTB = threeList[bestTIdx];
         if (curTB) {
-          const dispName = `${bestTIdx + 1}. ${this.isZh() ? curTB.shortCnName : curTB.name}`;
-          const curTitle = this.dField(curTB, 'title', 'zhTitle');
-          const curWish = this.dField(curTB, 'wishAndBenefit', 'zhWishAndBenefit');
+          const dispName = `${bestTIdx + 1}. ${this.bName(curTB, true)}`;
+          const curTitle = this.dField(curTB, 'title', 'zhTitle', 'viTitle');
+          const curWish = this.dField(curTB, 'wishAndBenefit', 'zhWishAndBenefit', 'viWishAndBenefit');
           const alreadyBowed = !!(this.state.bowedThreeBuddhas && this.state.bowedThreeBuddhas[bestTIdx]);
           promptEl.style.display = 'flex';
           promptEl.innerHTML = `
@@ -10835,9 +11244,10 @@ class BuddhistPracticeGame {
         });
         this._nearbyBuddhaIdx = bestIdx;
         const curB = window.GAME_DATA.SEVEN_BUDDHAS[bestIdx];
-        const displayNumName = `${bestIdx + 1}. ${this.isZh() ? (curB.cnName || curB.name) : curB.name}`;
-        const curTitle = this.dField(curB, 'title', 'zhTitle');
-        const curWish = this.isZh() ? (curB.zhWishAndBenefit || curB.zhBuddhaWish) : (curB.wishAndBenefit || curB.buddhaWish);
+        const displayNumName = `${bestIdx + 1}. ${this.bName(curB)}`;
+        const curTitle = this.dField(curB, 'title', 'zhTitle', 'viTitle');
+        const curWish = this.dField(curB, 'wishAndBenefit', 'zhWishAndBenefit', 'viWishAndBenefit')
+          || this.dField(curB, 'buddhaWish', 'zhBuddhaWish', 'viBuddhaWish');
         const alreadyBowed = !!(this.state.bowedBuddhas && this.state.bowedBuddhas[bestIdx]);
 
         promptEl.style.display = 'flex';
@@ -10949,10 +11359,12 @@ class BuddhistPracticeGame {
         if (Math.hypot(pPos.x - st.pos.x, pPos.z - st.pos.z) < 4.2) {
           this._nearbySutraId = st.book.id;
           const isRead = !!(this.state.readSutras && this.state.readSutras[st.book.id]);
-          const bkTitle = this.dField(st.book, 'title', 'zhTitle');
-          const onePara = (this.isZh()
-            ? (st.book.zhPages && st.book.zhPages[0])
-            : (st.book.pages && st.book.pages[0])) || bkTitle;
+          const bkTitle = this.dField(st.book, 'title', 'zhTitle', 'viTitle');
+          const onePara = (this.isVi()
+            ? (st.book.viPages && st.book.viPages[0])
+            : (this.isZh()
+              ? (st.book.zhPages && st.book.zhPages[0])
+              : (st.book.pages && st.book.pages[0]))) || bkTitle;
           const cleanSpeech = String(onePara).replace(/['"\\]/g, '');
           promptEl.style.display = 'flex';
           promptEl.innerHTML = `

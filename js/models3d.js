@@ -136,31 +136,49 @@ window.TempleModels3D = {
     canvas.height = 512;
     const ctx = canvas.getContext('2d');
 
-    // Warm sunlit Ghibli meadow grass canvas base so vertex colors sing naturally
-    ctx.fillStyle = '#ddeab8';
+    // Warm sunlit Option B spring meadow canvas base
+    ctx.fillStyle = '#e4f2be';
     ctx.fillRect(0, 0, 512, 512);
 
-    // Soft organic meadow light-and-shadow patches (match Image 2 sunlit hills)
-    for (let i = 0; i < 480; i++) {
+    // Gentle sunlit watercolor meadow patches (soft sage & sunny chartreuse, zero muddy darks)
+    for (let i = 0; i < 420; i++) {
       const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * 512;
       const y = (Math.sin(i * 78.233) * 29831.137 % 1 + 1) % 1 * 512;
-      const r = 10 + (i % 22);
-      const tone = i % 3 === 0 ? 'rgba(130, 178, 72, 0.16)' : (i % 3 === 1 ? 'rgba(182, 214, 108, 0.16)' : 'rgba(92, 142, 54, 0.12)');
+      const r = 12 + (i % 24);
+      const tone = i % 3 === 0 ? 'rgba(156, 206, 88, 0.16)' : (i % 3 === 1 ? 'rgba(202, 232, 134, 0.16)' : 'rgba(128, 184, 82, 0.10)');
       ctx.fillStyle = tone;
       ctx.beginPath();
-      ctx.ellipse(x, y, r * 1.4, r * 0.75, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(x, y, r * 1.45, r * 0.85, 0.25, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Delicate painted directional grass blade strokes & tiny daisy dots
-    ctx.lineWidth = 1.6;
-    for (let i = 0; i < 1600; i++) {
+    // Delicate light grass brush wisps (no dark grey/brown lines)
+    ctx.lineWidth = 2.0;
+    for (let i = 0; i < 900; i++) {
       const x = (Math.abs(Math.sin(i * 3.17)) * 512) % 512;
       const y = (Math.abs(Math.cos(i * 5.43)) * 512) % 512;
-      ctx.strokeStyle = i % 3 === 0 ? 'rgba(84, 134, 48, 0.26)' : (i % 3 === 1 ? 'rgba(154, 198, 78, 0.24)' : 'rgba(214, 232, 146, 0.22)');
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(148, 200, 90, 0.20)' : (i % 3 === 1 ? 'rgba(186, 222, 120, 0.20)' : 'rgba(226, 242, 174, 0.18)');
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(x + Math.sin(i) * 3, y - 7 - (i % 5));
+      ctx.quadraticCurveTo(x + Math.sin(i) * 2.5, y - 3.5, x + Math.sin(i) * 4.0, y - 5 - (i % 4));
       ctx.stroke();
+    }
+    // Soft pastel distant Gesang blossom speckles so far hills glow like Option B flower drifts
+    const pastelFlecks = [
+      'rgba(255, 168, 208, 0.46)',
+      'rgba(255, 255, 250, 0.48)',
+      'rgba(255, 226, 112, 0.46)',
+      'rgba(156, 208, 255, 0.42)',
+      'rgba(232, 184, 252, 0.42)',
+      'rgba(255, 196, 152, 0.44)'
+    ];
+    for (let i = 0; i < 420; i++) {
+      const x = (Math.abs(Math.sin(i * 19.37 + 0.7)) * 512) % 512;
+      const y = (Math.abs(Math.cos(i * 41.13 + 1.9)) * 512) % 512;
+      const r = 1.8 + (i % 4) * 0.7;
+      ctx.fillStyle = pastelFlecks[i % pastelFlecks.length];
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     const tex = new THREE.CanvasTexture(canvas);
@@ -172,262 +190,314 @@ window.TempleModels3D = {
     return tex;
   },
 
-  createMeadowGrassAndFlowerTexture(variant = 0) {
-    this._meadowTuftTexCache = this._meadowTuftTexCache || {};
-    if (this._meadowTuftTexCache[variant]) return this._meadowTuftTexCache[variant];
-
-    const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 256;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, 256, 256);
-
-    let s = 314159 + variant * 7919;
-    const rand = () => {
-      s = (s * 1664525 + 1013904223) >>> 0;
-      return s / 4294967296;
-    };
-
-    // Painterly curved Ghibli grass blades rising from bottom baseline (y=256)
-    const bladeCount = 44;
-    for (let i = 0; i < bladeCount; i++) {
-      const bx = 26 + rand() * 204;
-      const bh = 88 + rand() * 126;
-      const lean = (bx - 128) * 0.36 + (rand() - 0.5) * 44;
-      const bw = 4.2 + rand() * 4.5;
-      const tipY = Math.max(18, 256 - bh);
-
-      const grad = ctx.createLinearGradient(bx, 256, bx + lean, tipY);
-      const tone = rand();
-      grad.addColorStop(0, '#2a5a19');
-      grad.addColorStop(0.55, tone < 0.5 ? '#4e8a2c' : '#5e9b34');
-      grad.addColorStop(1, tone < 0.35 ? '#96cc50' : '#7cb43e');
-
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(bx - bw * 0.5, 256);
-      ctx.quadraticCurveTo(bx + lean * 0.42 - bw * 0.25, 256 - bh * 0.52, bx + lean, tipY);
-      ctx.quadraticCurveTo(bx + lean * 0.42 + bw * 0.32, 256 - bh * 0.48, bx + bw * 0.5, 256);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    const drawDaisy = (fx, fy, r, petalCol, centerCol, count = 8) => {
-      ctx.save();
-      ctx.translate(fx, fy);
-      for (let p = 0; p < count; p++) {
-        const ang = (p / count) * Math.PI * 2;
-        ctx.fillStyle = petalCol;
-        ctx.beginPath();
-        ctx.ellipse(Math.cos(ang) * r * 0.72, Math.sin(ang) * r * 0.72, r * 0.52, r * 0.26, ang, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = centerCol;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#d97706';
-      ctx.beginPath();
-      ctx.arc(r * 0.08, r * 0.08, r * 0.16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const drawStemAndFlower = (sx, topY, r, petalCol, centerCol, petals) => {
-      const lean = (sx - 128) * 0.25 + (rand() - 0.5) * 20;
-      ctx.strokeStyle = '#3f7623';
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.moveTo(sx, 254);
-      ctx.quadraticCurveTo(sx + lean * 0.4, (254 + topY) * 0.5, sx + lean, topY);
-      ctx.stroke();
-      drawDaisy(sx + lean, topY, r, petalCol, centerCol, petals);
-    };
-
-    if (variant === 1) {
-      // White daisies + bright yellow buttercups matching foreground/midground meadow in Image 2
-      drawStemAndFlower(64, 82, 17, '#ffffff', '#facc15', 8);
-      drawStemAndFlower(132, 56, 19, '#fffef7', '#f59e0b', 8);
-      drawStemAndFlower(194, 88, 16, '#ffffff', '#facc15', 8);
-      drawStemAndFlower(96, 114, 14, '#fde047', '#d97706', 6);
-      drawStemAndFlower(168, 118, 13, '#facc15', '#b45309', 6);
-    } else if (variant === 2) {
-      // Soft lavender blooms + white daisies + golden yellow wildflowers
-      drawStemAndFlower(58, 92, 15, '#c4b5fd', '#7e22ce', 7);
-      drawStemAndFlower(114, 62, 18, '#ffffff', '#facc15', 8);
-      drawStemAndFlower(168, 76, 15, '#d8b4fe', '#9333ea', 7);
-      drawStemAndFlower(206, 108, 13, '#fde047', '#ca8a04', 6);
-      drawStemAndFlower(82, 126, 13, '#facc15', '#b45309', 6);
-    }
-
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.ClampToEdgeWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
-    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-    this._meadowTuftTexCache[variant] = tex;
-    return tex;
-  },
-
-  createBlossomDiscTexture(kind = 'daisy') {
-    this._blossomDiscCache = this._blossomDiscCache || {};
-    if (this._blossomDiscCache[kind]) return this._blossomDiscCache[kind];
-
-    const canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 128;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, 128, 128);
-    ctx.translate(64, 64);
-
-    if (kind === 'daisy') {
-      for (let i = 0; i < 8; i++) {
-        const ang = (i / 8) * Math.PI * 2;
-        ctx.fillStyle = '#e2e8d8';
-        ctx.beginPath();
-        ctx.ellipse(Math.cos(ang) * 32, Math.sin(ang) * 32, 24, 12.5, ang, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.ellipse(Math.cos(ang) * 31, Math.sin(ang) * 31 - 1.5, 22, 11, ang, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#f59e0b';
-      ctx.beginPath();
-      ctx.arc(0, 0, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath();
-      ctx.arc(-2, -2, 11, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (kind === 'buttercup') {
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * Math.PI * 2;
-        ctx.fillStyle = '#eab308';
-        ctx.beginPath();
-        ctx.ellipse(Math.cos(ang) * 28, Math.sin(ang) * 28, 22, 16, ang, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.ellipse(Math.cos(ang) * 27, Math.sin(ang) * 27 - 1.5, 19, 13, ang, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#b45309';
-      ctx.beginPath();
-      ctx.arc(0, 0, 12, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      for (let i = 0; i < 10; i++) {
-        const ang = (i / 10) * Math.PI * 2;
-        const r = 20 + (i % 2) * 10;
-        ctx.fillStyle = i % 2 === 0 ? '#c084fc' : '#d8b4fe';
-        ctx.beginPath();
-        ctx.ellipse(Math.cos(ang) * r, Math.sin(ang) * r, 16, 10, ang, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#7e22ce';
-      ctx.beginPath();
-      ctx.arc(0, 0, 11, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const tex = new THREE.CanvasTexture(canvas);
-    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-    this._blossomDiscCache[kind] = tex;
-    return tex;
-  },
-
-  createCrossedMeadowTuftGeometry(width = 1.25, height = 0.85) {
-    const half = width * 0.5;
-    const flare = width * 0.60;
+  // -------------------- OPTION B: PURE 3D LARUNG VALLEY GESANG FLOWER SEA (ZERO GREY ALPHA EDGES) --------------------
+  create3DGesangPetalGeometry() {
+    if (this._gesangPetalGeo) return this._gesangPetalGeo;
     const verts = [];
-    const uvs = [];
+    const colors = [];
     const indices = [];
-    [0, Math.PI / 3, (Math.PI * 2) / 3].forEach((ang, pIdx) => {
-      const c = Math.cos(ang);
-      const s = Math.sin(ang);
-      const base = pIdx * 4;
-      verts.push(
-        -half * c, 0, -half * s,
-        half * c, 0, half * s,
-        flare * c, height, flare * s,
-        -flare * c, height, -flare * s
+    const petalCount = 8;
+
+    for (let p = 0; p < petalCount; p++) {
+      const ang = (p / petalCount) * Math.PI * 2;
+      const cosA = Math.cos(ang);
+      const sinA = Math.sin(ang);
+      const px = -sinA; // perpendicular tangent X
+      const pz = cosA;  // perpendicular tangent Z
+
+      const pushVert = (rad, lat, yPos, isCenter = false) => {
+        const vx = cosA * rad + px * lat;
+        const vz = sinA * rad + pz * lat;
+        verts.push(vx, yPos, vz);
+        if (isCenter) {
+          // Soft cream-warm inner highlight near pollen center
+          colors.push(1.0, 0.98, 0.94);
+        } else {
+          colors.push(1.0, 1.0, 1.0);
+        }
+      };
+
+      const base = p * 6;
+      // 6-vertex dainty plump cosmos petal (ankle-height petite scale matching Option B)
+      pushVert(0.016, 0.0, 0.005, true);        // 0: base near center
+      pushVert(0.075, -0.044, 0.022, false);    // 1: mid-left shoulder
+      pushVert(0.075, 0.044, 0.022, false);     // 2: mid-right shoulder
+      pushVert(0.128, -0.032, 0.032, false);    // 3: outer-left rounded lobe
+      pushVert(0.128, 0.032, 0.032, false);     // 4: outer-right rounded lobe
+      pushVert(0.145, 0.0, 0.036, false);       // 5: soft rounded petal tip
+
+      indices.push(
+        base, base + 1, base + 2,
+        base + 1, base + 3, base + 2,
+        base + 2, base + 3, base + 4,
+        base + 3, base + 5, base + 4
       );
-      uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
-      indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
-    });
+    }
+
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     geo.setIndex(indices);
     geo.computeVertexNormals();
+    this._gesangPetalGeo = geo;
+    return geo;
+  },
+
+  create3DGesangStemGeometry() {
+    if (this._gesangStemGeo) return this._gesangStemGeo;
+    const verts = [];
+    const indices = [];
+
+    // Petite curved 4-sided ankle-height green stalk from y=-0.02 to y=0.16
+    const segs = [
+      { y: -0.02, x: 0.0, r: 0.011 },
+      { y: 0.07, x: 0.008, r: 0.009 },
+      { y: 0.16, x: 0.0, r: 0.007 }
+    ];
+    segs.forEach((sg, si) => {
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * Math.PI * 2;
+        verts.push(sg.x + Math.cos(a) * sg.r, sg.y, Math.sin(a) * sg.r);
+      }
+      if (si < segs.length - 1) {
+        const b0 = si * 4;
+        const b1 = (si + 1) * 4;
+        for (let k = 0; k < 4; k++) {
+          const kn = (k + 1) % 4;
+          indices.push(b0 + k, b0 + kn, b1 + kn, b0 + k, b1 + kn, b1 + k);
+        }
+      }
+    });
+
+    // Two tiny rounded basal spring leaves near ground
+    [-1, 1].forEach((side, li) => {
+      const base = 12 + li * 4;
+      const ox = side * 0.008;
+      const tipX = side * 0.072;
+      const midX = side * 0.040;
+      verts.push(
+        ox, 0.035, 0.0,
+        midX, 0.068, -0.022,
+        midX, 0.068, 0.022,
+        tipX, 0.075, 0.0
+      );
+      indices.push(
+        base, base + 1, base + 3,
+        base, base + 3, base + 2
+      );
+    });
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    this._gesangStemGeo = geo;
+    return geo;
+  },
+
+  create3DSpringGrassClumpGeometry() {
+    if (this._springGrassClumpGeo) return this._springGrassClumpGeo;
+    const verts = [];
+    const colors = [];
+    const indices = [];
+
+    const blades = [
+      { ang: 0.2, h: 0.13, lean: 0.06, w: 0.026, ox: 0.0, oz: 0.0 },
+      { ang: 1.45, h: 0.17, lean: 0.08, w: 0.030, ox: 0.03, oz: -0.02 },
+      { ang: 2.75, h: 0.11, lean: 0.06, w: 0.025, ox: -0.03, oz: 0.02 },
+      { ang: 4.0, h: 0.16, lean: 0.07, w: 0.028, ox: 0.02, oz: 0.03 },
+      { ang: 5.25, h: 0.10, lean: 0.05, w: 0.025, ox: -0.02, oz: -0.03 }
+    ];
+
+    blades.forEach((b, bi) => {
+      const c = Math.cos(b.ang);
+      const s = Math.sin(b.ang);
+      const px = -s;
+      const pz = c;
+      const base = bi * 5;
+
+      // Soft warm spring-green gradient (bright tip, gentle base)
+      const pushBladeVert = (vx, vy, vz, isTip, isMid) => {
+        verts.push(vx, vy, vz);
+        if (isTip) colors.push(0.72, 0.89, 0.48);
+        else if (isMid) colors.push(0.60, 0.82, 0.40);
+        else colors.push(0.48, 0.76, 0.32);
+      };
+
+      pushBladeVert(b.ox - px * b.w, -0.02, b.oz - pz * b.w, false, false);
+      pushBladeVert(b.ox + px * b.w, -0.02, b.oz + pz * b.w, false, false);
+      pushBladeVert(b.ox + c * b.lean * 0.42 - px * b.w * 0.65, b.h * 0.56, b.oz + s * b.lean * 0.42 - pz * b.w * 0.65, false, true);
+      pushBladeVert(b.ox + c * b.lean * 0.42 + px * b.w * 0.65, b.h * 0.56, b.oz + s * b.lean * 0.42 + pz * b.w * 0.65, false, true);
+      pushBladeVert(b.ox + c * b.lean, b.h, b.oz + s * b.lean, true, false);
+
+      indices.push(
+        base, base + 1, base + 3,
+        base, base + 3, base + 2,
+        base + 2, base + 3, base + 4
+      );
+    });
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    this._springGrassClumpGeo = geo;
     return geo;
   },
 
   populateMeadowGrassAndFlowers(targetGroup, spots) {
     if (!spots || !spots.length) return;
-    const tuftGeo = this.createCrossedMeadowTuftGeometry(1.38, 0.92);
-    const tuftBuckets = [[], [], []];
-    const flowerBuckets = { daisy: [], buttercup: [], lavender: [] };
+
+    const petalGeo = this.create3DGesangPetalGeometry();
+    const stemGeo = this.create3DGesangStemGeometry();
+    const grassGeo = this.create3DSpringGrassClumpGeometry();
+    const centerGeo = new THREE.SphereGeometry(0.038, 8, 6);
+    centerGeo.scale(1.0, 0.52, 1.0);
+
+    const palettes = [
+      { id: 'sakura_pink', hex: 0xff8ec2 },
+      { id: 'rose_pink', hex: 0xff629a },
+      { id: 'lavender_pink', hex: 0xd4a0ff },
+      { id: 'snow_white', hex: 0xfffdf6 },
+      { id: 'butter_yellow', hex: 0xffe04a },
+      { id: 'sky_blue', hex: 0x76c0ff },
+      { id: 'soft_peach', hex: 0xffb07c }
+    ];
+
+    const petalBuckets = palettes.map(() => []);
+    const flowerAll = [];
+    const grassList = [];
 
     spots.forEach((sp, idx) => {
       const hash = Math.abs(Math.sin(sp.x * 12.9898 + sp.z * 78.233) * 43758.5453) % 1;
-      const bucket = hash < 0.42 ? 0 : (hash < 0.78 ? 1 : 2);
-      tuftBuckets[bucket].push(sp);
-      if (bucket === 1) {
-        flowerBuckets.daisy.push({ x: sp.x + (hash - 0.5) * 0.45, y: sp.y + 0.46 * sp.scale, z: sp.z + 0.15, scale: sp.scale });
-        if (idx % 2 === 0) {
-          flowerBuckets.buttercup.push({ x: sp.x - 0.28, y: sp.y + 0.42 * sp.scale, z: sp.z - 0.18, scale: sp.scale * 0.92 });
+      const hash2 = Math.abs(Math.cos(sp.x * 39.17 - sp.z * 21.73) * 19453.17) % 1;
+
+      // Sweeping Option B Larung spring color drifts across hillsides
+      const drift = Math.sin(sp.x * 0.075 + sp.z * 0.055) + Math.cos(sp.x * 0.045 - sp.z * 0.085);
+      const countHere = 5 + Math.floor(hash * 3); // 5 to 7 petite ankle-height blooms per spot
+
+      for (let f = 0; f < countHere; f++) {
+        const subH = Math.abs(Math.sin((sp.x + f * 3.7) * 17.1 + (sp.z - f * 2.3) * 31.4)) % 1;
+        const subH2 = Math.abs(Math.cos((sp.z + f * 5.1) * 11.7 - sp.x * 7.3)) % 1;
+        const fx = sp.x + (subH - 0.5) * 2.15;
+        const fz = sp.z + (subH2 - 0.5) * 2.15;
+        const fy = window.GAME_DATA && typeof window.GAME_DATA.getTerrainHeight === 'function'
+          ? Math.max(0.05, window.GAME_DATA.getTerrainHeight(fx, fz))
+          : sp.y;
+        // Ankle-height proportions: flower tops sit 0.10 to 0.21 units high (~10% of monk height)
+        const stemScale = 0.65 + subH * 0.65;
+        const headScale = 0.78 + subH2 * 0.48;
+        const stemTopY = fy + 0.16 * stemScale;
+
+        let palIdx;
+        if (subH > 0.62) {
+          palIdx = Math.floor(subH2 * palettes.length) % palettes.length;
+        } else if (drift > 0.35) {
+          // Pink / Rose / Lavender / White Gesang wave
+          palIdx = [0, 1, 2, 0, 3][Math.floor(subH * 5) % 5];
+        } else if (drift < -0.35) {
+          // Buttercup Yellow / Peach / White / Sky Blue wave
+          palIdx = [4, 6, 4, 3, 5][Math.floor(subH * 5) % 5];
+        } else {
+          // Rich Option B rainbow meadow mix (pink, blue, yellow, lavender, rose, white)
+          palIdx = [0, 5, 4, 1, 2, 6, 3][Math.floor(subH2 * 7) % 7];
         }
-      } else if (bucket === 2) {
-        flowerBuckets.lavender.push({ x: sp.x + 0.18, y: sp.y + 0.48 * sp.scale, z: sp.z - 0.14, scale: sp.scale });
-        if (idx % 3 !== 0) {
-          flowerBuckets.daisy.push({ x: sp.x - 0.24, y: sp.y + 0.40 * sp.scale, z: sp.z + 0.22, scale: sp.scale * 0.88 });
-        }
+
+        const tiltX = (subH - 0.5) * 0.42;
+        const tiltZ = (subH2 - 0.5) * 0.42;
+        const yaw = subH * Math.PI * 2;
+        const fObj = { x: fx, y: fy, topY: stemTopY, z: fz, stemScale, headScale, tiltX, tiltZ, yaw };
+        petalBuckets[palIdx].push(fObj);
+        flowerAll.push(fObj);
+      }
+
+      // Soft low 3D spring grass tufts nestled under flowers (ankle-height cushion)
+      const gCount = hash2 > 0.45 ? 2 : 1;
+      for (let g = 0; g < gCount; g++) {
+        grassList.push({
+          x: sp.x + (g === 0 ? -0.35 : 0.42) * (hash - 0.3),
+          y: sp.y,
+          z: sp.z + (g === 0 ? 0.32 : -0.38) * (hash2 - 0.3),
+          rotY: (idx + g * 2.1) * 1.15,
+          scale: 0.75 + hash * 0.35
+        });
       }
     });
 
     const dummy = new THREE.Object3D();
-    tuftBuckets.forEach((list, vIdx) => {
-      if (!list.length) return;
-      const mat = new THREE.MeshStandardMaterial({
-        map: this.createMeadowGrassAndFlowerTexture(vIdx),
-        alphaTest: 0.24,
-        transparent: false,
-        roughness: 0.92,
-        side: THREE.DoubleSide
-      });
-      const inst = new THREE.InstancedMesh(tuftGeo, mat, list.length);
-      list.forEach((sp, idx) => {
-        dummy.position.set(sp.x, sp.y - 0.04, sp.z);
-        dummy.rotation.set(0, sp.rotY || ((sp.x + sp.z) * 0.7), 0);
-        dummy.scale.set(sp.scale, sp.scale, sp.scale);
-        dummy.updateMatrix();
-        inst.setMatrixAt(idx, dummy.matrix);
-      });
-      targetGroup.add(inst);
-    });
 
-    // Crisp upward-facing 3D daisy, buttercup & lavender flower heads dotted over the green meadow (Image 2)
-    const headGeo = new THREE.CircleGeometry(0.22, 12);
-    headGeo.rotateX(-Math.PI / 2);
-    ['daisy', 'buttercup', 'lavender'].forEach((kind) => {
-      const fList = flowerBuckets[kind];
-      if (!fList.length) return;
-      const fMat = new THREE.MeshStandardMaterial({
-        map: this.createBlossomDiscTexture(kind),
-        alphaTest: 0.25,
-        roughness: 0.75,
+    // 1. Soft 3D ankle-height spring grass clumps (unblown painterly color)
+    if (grassList.length) {
+      const grassMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        vertexColors: true,
+        fog: true,
         side: THREE.DoubleSide
       });
-      const fInst = new THREE.InstancedMesh(headGeo, fMat, fList.length);
-      fList.forEach((fp, idx) => {
-        dummy.position.set(fp.x, fp.y, fp.z);
-        dummy.rotation.set(Math.sin(fp.x) * 0.16, fp.x * 1.3 + fp.z, Math.cos(fp.z) * 0.14);
-        dummy.scale.set(fp.scale, fp.scale, fp.scale);
+      const grassInst = new THREE.InstancedMesh(grassGeo, grassMat, grassList.length);
+      grassList.forEach((gp, i) => {
+        dummy.position.set(gp.x, gp.y - 0.01, gp.z);
+        dummy.rotation.set(0, gp.rotY, 0);
+        dummy.scale.set(gp.scale, gp.scale, gp.scale);
         dummy.updateMatrix();
-        fInst.setMatrixAt(idx, dummy.matrix);
+        grassInst.setMatrixAt(i, dummy.matrix);
       });
-      targetGroup.add(fInst);
+      targetGroup.add(grassInst);
+    }
+
+    // 2. Slim spring-green 3D stems & small basal leaves
+    if (flowerAll.length) {
+      const stemMat = new THREE.MeshBasicMaterial({
+        color: 0x72be48,
+        fog: true,
+        side: THREE.DoubleSide
+      });
+      const stemInst = new THREE.InstancedMesh(stemGeo, stemMat, flowerAll.length);
+      flowerAll.forEach((f, i) => {
+        dummy.position.set(f.x, f.y, f.z);
+        dummy.rotation.set(f.tiltX * 0.35, f.yaw, f.tiltZ * 0.35);
+        dummy.scale.set(f.headScale * 0.9, f.stemScale, f.headScale * 0.9);
+        dummy.updateMatrix();
+        stemInst.setMatrixAt(i, dummy.matrix);
+      });
+      targetGroup.add(stemInst);
+
+      // 3. Sunny golden pollen centers
+      const centerMat = new THREE.MeshBasicMaterial({
+        color: 0xffbe1a,
+        fog: true
+      });
+      const centerInst = new THREE.InstancedMesh(centerGeo, centerMat, flowerAll.length);
+      flowerAll.forEach((f, i) => {
+        dummy.position.set(f.x, f.topY + 0.01 * f.headScale, f.z);
+        dummy.rotation.set(f.tiltX, f.yaw, f.tiltZ);
+        dummy.scale.set(f.headScale, f.headScale, f.headScale);
+        dummy.updateMatrix();
+        centerInst.setMatrixAt(i, dummy.matrix);
+      });
+      targetGroup.add(centerInst);
+    }
+
+    // 4. Luminous 7 true-color Option B pastel Gesang cosmos petal buckets (no sun washout, no grey fringes)
+    petalBuckets.forEach((list, pIdx) => {
+      if (!list.length) return;
+      const colHex = palettes[pIdx].hex;
+      const pMat = new THREE.MeshBasicMaterial({
+        color: colHex,
+        vertexColors: true,
+        fog: true,
+        side: THREE.DoubleSide
+      });
+      const pInst = new THREE.InstancedMesh(petalGeo, pMat, list.length);
+      list.forEach((f, i) => {
+        dummy.position.set(f.x, f.topY, f.z);
+        dummy.rotation.set(f.tiltX, f.yaw, f.tiltZ);
+        dummy.scale.set(f.headScale, f.headScale, f.headScale);
+        dummy.updateMatrix();
+        pInst.setMatrixAt(i, dummy.matrix);
+      });
+      targetGroup.add(pInst);
     });
   },
 
@@ -514,16 +584,16 @@ window.TempleModels3D = {
         } else if (style === 'thangka_ridge') {
           const mistT = Math.max(0, Math.min(1, py * 0.85));
           const sunBoost = sunSide * 0.08;
-          r = (0.11 + sunBoost) * (1 - mistT) + (0.30 + sunBoost) * mistT;
-          g = (0.28 + sunBoost) * (1 - mistT) + (0.48 + sunBoost) * mistT;
-          b = (0.26 + sunBoost) * (1 - mistT) + (0.44 + sunBoost) * mistT;
+          r = (0.22 + sunBoost) * (1 - mistT) + (0.42 + sunBoost) * mistT;
+          g = (0.40 + sunBoost) * (1 - mistT) + (0.60 + sunBoost) * mistT;
+          b = (0.36 + sunBoost) * (1 - mistT) + (0.54 + sunBoost) * mistT;
         } else {
-          // Layered Ghibli sunlit green & deep forest green hills matching Image 2
+          // Soft pastel Larung spring green & sage hillsides
           const crestT = Math.max(0, Math.min(1, py * 0.95));
           const midBand = Math.sin(crestT * Math.PI);
-          r = 0.09 * (1 - crestT) + 0.30 * crestT + midBand * 0.03 + sunSide * 0.04;
-          g = 0.24 * (1 - crestT) + 0.50 * crestT + midBand * 0.05 + sunSide * 0.05;
-          b = 0.11 * (1 - crestT) + 0.19 * crestT + sunSide * 0.02;
+          r = 0.22 * (1 - crestT) + 0.44 * crestT + midBand * 0.04 + sunSide * 0.05;
+          g = 0.42 * (1 - crestT) + 0.65 * crestT + midBand * 0.05 + sunSide * 0.05;
+          b = 0.20 * (1 - crestT) + 0.30 * crestT + sunSide * 0.03;
         }
         colors[i * 3] = Math.min(1, r);
         colors[i * 3 + 1] = Math.min(1, g);
@@ -3217,12 +3287,12 @@ window.TempleModels3D = {
 
     const posAttr = terrainGeo.attributes.position;
     const colors = [];
-    const mossBright = new THREE.Color(0x82b446); // Sunlit Ghibli wildflower meadow green
-    const midForest = new THREE.Color(0x528a38);  // Rolling mid-slope emerald green
-    const deepShade = new THREE.Color(0x366434);  // Shady layered hillside forest green
-    const riverBank = new THREE.Color(0x8a9368);  // Mossy soft green-stone riverbank
-    const wutaiAutumn = new THREE.Color(0x989658); // Sun-warmed highland meadow slopes
-    const westJadeGarden = new THREE.Color(0x72a856); // Vibrant Ghibli hillside meadow green
+    const mossBright = new THREE.Color(0xa6d46e); // Warm sunlit Option B spring meadow green
+    const midForest = new THREE.Color(0x86be5c);  // Gentle rolling spring hillside green
+    const deepShade = new THREE.Color(0x6ca456);  // Soft sunny sage mountain green
+    const riverBank = new THREE.Color(0x98a478);  // Soft mossy riverbank
+    const wutaiAutumn = new THREE.Color(0xb0b86e); // Sun-warmed highland meadow slopes
+    const westJadeGarden = new THREE.Color(0x92c868); // Luminous hillside spring green
     const westTealPeak = new THREE.Color(0x53897a);   // Blue-green distant ridge
     const snowAlpine = new THREE.Color(0xeef5fc);  // Snow-kissed alpine backdrop
 
@@ -3549,10 +3619,10 @@ window.TempleModels3D = {
       valleyGroup.add(ray);
     });
 
-    // 5. Lush Painterly Ghibli Grass Blades, Blooming Daisies/Buttercups & Smooth Meadow Boulders (Image 2)
+    // 5. Sweeping Option B Larung Spring Gesang Flower Sea & Smooth Meadow Boulders
     const grassPositions = [];
-    for (let z = -18; z <= 108; z += 2.35) {
-      for (let x = -112; x <= 118; x += 2.75) {
+    for (let z = -18; z <= 108; z += 2.25) {
+      for (let x = -112; x <= 118; x += 2.55) {
         const jx = x + Math.sin(z * 1.7 + x * 0.43) * 0.95;
         const jz = z + Math.cos(x * 1.3 + z * 0.51) * 0.85;
         if (Math.abs(jx) < 28 && jz < 5.0) continue; // Keep 大雄宝殿 floor clear
@@ -3574,13 +3644,13 @@ window.TempleModels3D = {
           let tpx = rcx > 0 ? rcx - 5.2 : rcx + 5.2;
           if (Math.abs(jz - 36.0) < 5.5) tpx *= (Math.abs(jz - 36.0) / 5.5);
           if (jz < 24.0) tpx *= ((jz - 18.5) / 5.5);
-          if (Math.abs(jx - tpx) < 4.4) continue;
+          if (Math.abs(jx - tpx) < 3.2) continue;
         }
-        if (Math.abs(jx) < 9 && jz >= 96 && jz <= 112) continue; // Keep Summit spawn archway clear
+        if (Math.abs(jx) < 4.5 && jz >= 99 && jz <= 108.5) continue; // Keep central Summit stepping stones clear while framing with flowers
 
         let nearDeed = false;
         for (const d of window.GAME_DATA.GOOD_DEEDS) {
-          if (Math.hypot(jx - d.pos.x, jz - d.pos.z) < 5.8) {
+          if (Math.hypot(jx - d.pos.x, jz - d.pos.z) < 3.8) {
             nearDeed = true;
             break;
           }
@@ -6120,10 +6190,10 @@ window.TempleModels3D = {
 
     const posAttr = terrainGeo.attributes.position;
     const colors = [];
-    const jadeMeadow = new THREE.Color(0x78b048);
-    const brightMoss = new THREE.Color(0x88ba4e);
-    const tealPeak = new THREE.Color(0x4a7f6a);
-    const riverBank = new THREE.Color(0x889368);
+    const jadeMeadow = new THREE.Color(0x94c868);
+    const brightMoss = new THREE.Color(0xa6d46e);
+    const tealPeak = new THREE.Color(0x6ea07c);
+    const riverBank = new THREE.Color(0x98a478);
     const snowCap = new THREE.Color(0xeef5fc);
 
     for (let i = 0; i < posAttr.count; i++) {
@@ -6239,8 +6309,8 @@ window.TempleModels3D = {
 
     // Misty Valley Canopy, Wildflower Meadow Clusters & Rolling Backdrop Hills framing Longevity Sanctuary
     const csSpots = [];
-    for (let x = -44; x <= 42; x += 2.8) {
-      for (let z = -34; z <= 42; z += 2.8) {
+    for (let x = -44; x <= 42; x += 2.5) {
+      for (let z = -34; z <= 42; z += 2.5) {
         if (Math.abs(x - 12.0) < 4.5) continue;
         if (Math.abs(z - 4.0) < 5.2 && x < 20) continue;
         if (x < -46) continue;

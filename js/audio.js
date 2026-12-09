@@ -8,6 +8,8 @@ class TempleAudioEngine {
     this.ambientTimer = null;
     this._mantraMusicPlaying = false;
     this._bgmAudio = null;
+    this._bgmAudioMap = {};
+    this.bgmTrackId = 'puxian';
     this.bgmVolume = 0.20; // Slider level 0..1 (default 20% -> ~0.04 perceptual audio amplitude)
     this.waterfallMusicVolume = 0.85;
     this.waterfallStreamVolume = 0.38;
@@ -127,10 +129,16 @@ class TempleAudioEngine {
     return this.voiceEnabled;
   }
 
-  // Gentle Voice Narration for Kid-Friendly Talking Windows & 7 Buddhas (Bilingual zh-CN & en-US)
+  // Gentle Voice Narration for Kid-Friendly Talking Windows & 7 Buddhas (Bilingual zh-CN & en-US; Vietnamese displays text only)
   speakText(text, force = false) {
     if (this.muted || (!this.voiceEnabled && !force)) return;
     if (!window.speechSynthesis || !text) return;
+    const activeLang = (typeof window !== 'undefined' && window.game && window.game.state && window.game.state.lang) || '';
+    const hasVietnamese = /[ăâđêôơưĂÂĐÊÔƠƯáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/.test(String(text));
+    if (activeLang === 'vi' || hasVietnamese) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      return;
+    }
     const clean = text.replace(/[^\w\s\u4e00-\u9fff\u3000-\u303f\uff00-\uffef.,!?'"，。！？、：；“”‘’-]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!clean) return;
     if (!force && this._lastSpokenText === clean) return;
@@ -507,7 +515,7 @@ class TempleAudioEngine {
     try {
       window.speechSynthesis.cancel();
       const forceZhPrayer = skillId === 'wenshu' || skillId === 'changshou' || skillId === 'om_mani';
-      const preferZh = lang === 'zh' || forceZhPrayer;
+      const preferZh = lang === 'zh' || lang === 'vi' || forceZhPrayer;
       const zhVoice = preferZh ? this._pickGentleVoice(true) : null;
       const useZhVoice = Boolean(preferZh && (zhVoice || forceZhPrayer));
       const spokenText = useZhVoice ? textZh : textEn;
@@ -701,11 +709,76 @@ class TempleAudioEngine {
     if (!Number.isFinite(v)) return this.bgmVolume;
     this.bgmVolume = v;
     const effectiveVol = this._effectiveBgmGain(v);
+    Object.values(this._bgmAudioMap || {}).forEach((aud) => {
+      if (aud) {
+        aud.volume = effectiveVol;
+        aud.muted = effectiveVol === 0;
+      }
+    });
     if (this._bgmAudio) {
       this._bgmAudio.volume = effectiveVol;
       this._bgmAudio.muted = effectiveVol === 0;
     }
     return this.bgmVolume;
+  }
+
+  _getBgmTrackMeta(trackId) {
+    const tracks = (typeof window !== 'undefined' && window.GAME_DATA && Array.isArray(window.GAME_DATA.BGM_TRACKS))
+      ? window.GAME_DATA.BGM_TRACKS
+      : [
+          { id: 'puxian', file: 'assets/puxian_bgm.m4a', name: 'Samantabhadra Vow (Main)', zhName: '普贤行愿偈 (主音乐)', viName: 'Phổ Hiền Hạnh Nguyện (Chính)' },
+          { id: 'fanyin', file: 'assets/fanyin_bgm.m4a', name: 'Pure Chanting (Classic)', zhName: '清净梵音 (经典)', viName: 'Phạm Âm Thanh Tịnh (Cổ Điển)' }
+        ];
+    return tracks.find((t) => t.id === trackId) || tracks[0];
+  }
+
+  _ensureBgmAudio(trackId) {
+    const meta = this._getBgmTrackMeta(trackId || this.bgmTrackId);
+    if (!meta || typeof Audio === 'undefined') return null;
+    if (!this._bgmAudioMap) this._bgmAudioMap = {};
+    if (!this._bgmAudioMap[meta.id]) {
+      const src = (window.INLINE_ASSETS && window.INLINE_ASSETS[meta.file]) || meta.file;
+      const audio = new Audio(src);
+      audio.loop = true;
+      audio.preload = 'auto';
+      const eff = this._effectiveBgmGain(this.bgmVolume);
+      audio.volume = eff;
+      audio.muted = eff === 0;
+      this._bgmAudioMap[meta.id] = audio;
+    }
+    return this._bgmAudioMap[meta.id];
+  }
+
+  getBgmTrackId() {
+    return this.bgmTrackId || 'puxian';
+  }
+
+  setBgmTrack(trackId, autoPlay = false) {
+    const meta = this._getBgmTrackMeta(trackId);
+    if (!meta) return this.getBgmTrackId();
+    const wasPlaying = this._mantraMusicPlaying;
+    const prevId = this.bgmTrackId;
+    this.bgmTrackId = meta.id;
+
+    if (this._bgmAudio && prevId !== meta.id) {
+      try {
+        this._bgmAudio.pause();
+        this._bgmAudio.currentTime = 0;
+      } catch (e) {}
+    }
+
+    const nextAudio = this._ensureBgmAudio(meta.id);
+    if (nextAudio) {
+      const eff = this._effectiveBgmGain(this.bgmVolume);
+      nextAudio.volume = eff;
+      nextAudio.muted = eff === 0;
+      this._bgmAudio = nextAudio;
+    }
+
+    if ((wasPlaying || autoPlay) && !this.muted) {
+      this.toggleMantraMusic(true);
+    }
+    return this.bgmTrackId;
   }
 
   // Gentle Bodhi Breeze Chime when releasing a Bodhi Leaf Wish
@@ -756,14 +829,11 @@ class TempleAudioEngine {
     }
 
     if (!this._bgmAudio) {
-      const src = (window.INLINE_ASSETS && window.INLINE_ASSETS['assets/fanyin_bgm.m4a']) || 'assets/fanyin_bgm.m4a';
-      const audio = new Audio(src);
-      audio.loop = true;
-      audio.preload = 'auto';
-      const eff = this._effectiveBgmGain(this.bgmVolume);
-      audio.volume = eff;
-      audio.muted = eff === 0;
-      this._bgmAudio = audio;
+      this._bgmAudio = this._ensureBgmAudio(this.bgmTrackId);
+      if (!this._bgmAudio) {
+        this._mantraMusicPlaying = false;
+        return false;
+      }
     }
 
     this._mantraMusicPlaying = true;
